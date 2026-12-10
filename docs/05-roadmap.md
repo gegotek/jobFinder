@@ -72,10 +72,8 @@ Only once a source can be fetched automatically within its terms.
 
 ## Agent split
 
-| Work | Primary | Reviewer |
-|---|---|---|
-| Domain, persistence, use cases, API, migrations, multi-file refactors | Claude Code | Cursor / Grok |
-| React UI, styling, single-file fixes, debugging in the editor | Cursor / Grok | Claude Code |
-| ADRs and docs | Claude Code (Plan Mode) | user |
+Roles are defined in [AGENTS.md](../AGENTS.md#roles).
 
-Agents take turns per branch; the user runs tests, reviews and merges.
+- Claude Code owns requirements, architecture, planning, and code review.
+- Grok Build / Cursor checks the architecture independently, then implements, tests, and debugs.
+- Agents take turns on a branch; one agent edits a given file at a time. A second agent reviews the PR with the `code-review` skill before the user merges.
