@@ -1,0 +1,6 @@
+---
+description: JobFinder project rules
+alwaysApply: true
+---
+
+Follow AGENTS.md in the repository root: it is the single source of truth for architecture, data-source policy, workflow and definition of done.

@@ -1,0 +1,208 @@
+{
+  "schema_version": "1",
+  "source": "sample",
+  "exported_at": "2026-12-10T08:00:00Z",
+  "offers": [
+    {
+      "external_id": "sample-001",
+      "url": "https://example.com/jobs/sample-001",
+      "title": "C++ Technical Lead",
+      "company": "Northwind Robotics Sp. z o.o.",
+      "seniority": "lead",
+      "work_mode": "remote",
+      "locations": ["Warszawa"],
+      "skills": [
+        { "name": "C++", "level": "required" },
+        { "name": "Python", "level": "required" },
+        { "name": "CMake", "level": "nice_to_have" },
+        { "name": "Linux", "level": "nice_to_have" }
+      ],
+      "salaries": [
+        { "contract": "b2b", "min": 28000, "max": 35000, "currency": "PLN", "period": "month", "gross": false }
+      ],
+      "published_at": "2026-12-08T09:00:00Z",
+      "description": "Lead a team of 6 engineers building motion-planning software. Fictional sample offer."
+    },
+    {
+      "source": "sample_other",
+      "external_id": "other-7781",
+      "url": "https://example.com/other-board/7781",
+      "title": "Technical Lead C++ (m/f)",
+      "company": "Northwind Robotics",
+      "seniority": "lead",
+      "work_mode": "remote",
+      "locations": ["Warsaw"],
+      "skills": [
+        { "name": "cpp", "level": "required" },
+        { "name": "Python", "level": "required" }
+      ],
+      "salaries": [
+        { "contract": "b2b", "min": 170, "max": 210, "currency": "PLN", "period": "hour", "gross": false }
+      ],
+      "published_at": "2026-12-09T07:30:00Z",
+      "description": "Same job as sample-001 seen on another board: exercises cross-source deduplication. Fictional sample offer."
+    },
+    {
+      "external_id": "sample-002",
+      "url": "https://example.com/jobs/sample-002",
+      "title": "Senior C++ Software Engineer",
+      "company": "Contoso Medical Systems S.A.",
+      "seniority": "senior",
+      "work_mode": "remote",
+      "locations": ["Kraków", "Wrocław"],
+      "skills": [
+        { "name": "C++", "level": "required" },
+        { "name": "Qt", "level": "required" },
+        { "name": "Docker", "level": "nice_to_have" }
+      ],
+      "salaries": [
+        { "contract": "b2b", "min": 25000, "max": 30000, "currency": "PLN", "period": "month", "gross": false },
+        { "contract": "employment", "min": 20000, "max": 24000, "currency": "PLN", "period": "month", "gross": true }
+      ],
+      "published_at": "2026-12-07T12:00:00Z",
+      "description": "Imaging software for medical devices. Fictional sample offer."
+    },
+    {
+      "external_id": "sample-003",
+      "url": "https://example.com/jobs/sample-003",
+      "title": "Software Architect",
+      "company": "Fabrikam Logistics",
+      "seniority": "principal",
+      "work_mode": "remote",
+      "locations": ["Gdańsk"],
+      "skills": [
+        { "name": "Python", "level": "required" },
+        { "name": "Kubernetes", "level": "required" },
+        { "name": "C++", "level": "nice_to_have" }
+      ],
+      "salaries": [
+        { "contract": "b2b", "min": 30000, "max": 38000, "currency": "PLN", "period": "month", "gross": false }
+      ],
+      "published_at": "2026-12-05T10:00:00Z",
+      "description": "Own the architecture of a routing platform. Fictional sample offer."
+    },
+    {
+      "external_id": "sample-004",
+      "url": "https://example.com/jobs/sample-004",
+      "title": "Python Backend Developer",
+      "company": "Tailspin Analytics",
+      "seniority": "mid",
+      "work_mode": "hybrid",
+      "locations": ["Warszawa"],
+      "skills": [
+        { "name": "Python", "level": "required" },
+        { "name": "FastAPI", "level": "required" },
+        { "name": "PostgreSQL", "level": "nice_to_have" }
+      ],
+      "salaries": [
+        { "contract": "employment", "min": 14000, "max": 18000, "currency": "PLN", "period": "month", "gross": true }
+      ],
+      "published_at": "2026-12-06T08:00:00Z",
+      "description": "Mid-level role, below the profile's salary target. Fictional sample offer."
+    },
+    {
+      "external_id": "sample-005",
+      "url": "https://example.com/jobs/sample-005",
+      "title": "Java Developer",
+      "company": "Woodgrove Bank Tech",
+      "seniority": "senior",
+      "work_mode": "onsite",
+      "locations": ["Kraków"],
+      "skills": [
+        { "name": "Java", "level": "required" },
+        { "name": "Spring", "level": "required" }
+      ],
+      "salaries": [],
+      "published_at": "2026-12-04T09:00:00Z",
+      "description": "Low-match control case: different stack, on-site, no salary. Fictional sample offer."
+    },
+    {
+      "external_id": "sample-006",
+      "url": "https://example.com/jobs/sample-006",
+      "title": "Embedded Automotive C++ Engineer",
+      "company": "Adatum Motors",
+      "seniority": "senior",
+      "work_mode": "hybrid",
+      "locations": ["Łódź"],
+      "skills": [
+        { "name": "C++", "level": "required" },
+        { "name": "AUTOSAR", "level": "required" }
+      ],
+      "salaries": [
+        { "contract": "b2b", "min": 24000, "max": 29000, "currency": "PLN", "period": "month", "gross": false }
+      ],
+      "published_at": "2026-12-03T09:00:00Z",
+      "description": "Matches the default excluded keyword 'embedded automotive', so it must score 0. Fictional sample offer."
+    },
+    {
+      "external_id": "sample-007",
+      "url": "https://example.com/jobs/sample-007",
+      "title": "Senior C++ Developer (Low Latency)",
+      "company": "Litware Trading GmbH",
+      "seniority": "senior",
+      "work_mode": "remote",
+      "locations": [],
+      "skills": [
+        { "name": "C++", "level": "required" },
+        { "name": "Linux", "level": "required" },
+        { "name": "Python", "level": "nice_to_have" }
+      ],
+      "salaries": [
+        { "contract": "b2b", "min": 7000, "max": 9000, "currency": "EUR", "period": "month", "gross": false }
+      ],
+      "published_at": "2026-12-09T11:00:00Z",
+      "description": "Remote-only, salary in EUR: exercises currency conversion. Fictional sample offer."
+    },
+    {
+      "external_id": "sample-008",
+      "url": "https://example.com/jobs/sample-008",
+      "title": "Engineering Manager",
+      "company": "Proseware Games",
+      "seniority": "lead",
+      "work_mode": "hybrid",
+      "locations": ["Wrocław"],
+      "skills": [
+        { "name": "C#", "level": "required" },
+        { "name": "Unity", "level": "nice_to_have" }
+      ],
+      "salaries": [
+        { "contract": "employment", "min": 300000, "max": 360000, "currency": "PLN", "period": "year", "gross": true }
+      ],
+      "published_at": "2026-12-02T09:00:00Z",
+      "description": "Yearly salary: exercises period conversion. Fictional sample offer."
+    },
+    {
+      "external_id": "sample-009",
+      "url": "https://example.com/jobs/sample-009",
+      "title": "Junior Python Developer",
+      "company": "Wide World Importers",
+      "seniority": "junior",
+      "work_mode": "remote",
+      "locations": ["Poznań"],
+      "skills": [
+        { "name": "Python", "level": "required" },
+        { "name": "Django", "level": "nice_to_have" }
+      ],
+      "salaries": [
+        { "contract": "employment", "min": 7000, "max": 9000, "currency": "PLN", "period": "month", "gross": true }
+      ],
+      "published_at": "2026-12-01T09:00:00Z",
+      "description": "Seniority mismatch case. Fictional sample offer."
+    },
+    {
+      "external_id": "sample-010",
+      "url": "https://example.com/jobs/sample-010",
+      "title": "C++/Python Tech Lead – Computer Vision",
+      "company": "Fourth Coffee Vision",
+      "work_mode": "unknown",
+      "locations": ["Warszawa"],
+      "skills": [
+        { "name": "C++", "level": "required" },
+        { "name": "Python", "level": "required" },
+        { "name": "OpenCV", "level": "nice_to_have" }
+      ],
+      "published_at": "2026-12-09T15:00:00Z",
+      "description": "No seniority field and no salary: exercises seniority inference from title and neutral salary scoring. Fictional sample offer."
+    }
+  ]
+}

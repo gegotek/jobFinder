@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jobfinder.local/import-schema.json",
+  "title": "JobFinder import file",
+  "description": "Format accepted by JsonFileProvider. Used for manual imports, fixtures and assisted imports through the official Just Join IT MCP connector (see jjit-mcp-import.md).",
+  "type": "object",
+  "required": ["schema_version", "source", "offers"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1" },
+    "source": {
+      "description": "Default source for every offer in the file, e.g. 'json', 'jjit_mcp', 'sample'.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "exported_at": { "type": "string", "format": "date-time" },
+    "offers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/offer" }
+    }
+  },
+  "$defs": {
+    "offer": {
+      "type": "object",
+      "required": ["external_id", "title", "company"],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "description": "Overrides the file-level source for this offer.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "external_id": {
+          "description": "Stable id in the source (JJIT: the offer slug).",
+          "type": "string",
+          "minLength": 1
+        },
+        "url": { "type": "string", "format": "uri" },
+        "title": { "type": "string", "minLength": 1 },
+        "company": { "type": "string", "minLength": 1 },
+        "seniority": {
+          "enum": ["intern", "junior", "mid", "senior", "lead", "principal", "unknown"]
+        },
+        "work_mode": { "enum": ["remote", "hybrid", "onsite", "unknown"] },
+        "locations": {
+          "description": "City names as published; normalized on import.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "level": { "enum": ["required", "nice_to_have"], "default": "required" }
+            }
+          }
+        },
+        "salaries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["contract", "currency", "period"],
+            "additionalProperties": false,
+            "properties": {
+              "contract": { "enum": ["b2b", "employment", "mandate", "other"] },
+              "min": { "type": ["number", "null"], "minimum": 0 },
+              "max": { "type": ["number", "null"], "minimum": 0 },
+              "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+              "period": { "enum": ["hour", "month", "year"] },
+              "gross": { "type": "boolean" }
+            }
+          }
+        },
+        "published_at": { "type": "string", "format": "date-time" },
+        "description": { "type": "string" }
+      }
+    }
+  }
+}
