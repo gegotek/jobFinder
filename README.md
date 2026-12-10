@@ -19,3 +19,5 @@ Personal web app for finding and ranking IT job offers, starting with Just Join 
 | [JJIT assisted import](docs/jjit-mcp-import.md) | Getting real Just Join IT offers via the official connector |
 
 Agent instructions: [AGENTS.md](AGENTS.md) (shared), [CLAUDE.md](CLAUDE.md) (Claude Code).
+
+Shared skills live in `.agents/skills/`. Grok Build loads that directory. Claude Code reads `.agents/skills/<name>/SKILL.md` when a skill is named.

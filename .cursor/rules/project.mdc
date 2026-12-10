@@ -1,6 +1,12 @@
 ---
-description: JobFinder project rules
+description: JobFinder shared policy pointer for Grok Build
 alwaysApply: true
 ---
 
-Follow AGENTS.md in the repository root: it is the single source of truth for architecture, data-source policy, workflow and definition of done.
+Follow AGENTS.md. It is the shared policy for architecture, data sources, workflow, and definition of done.
+
+The "Claude Code specifics" section of CLAUDE.md is for Claude Code. Follow the shared policy in AGENTS.md.
+
+Switch to plan mode before a non-trivial change. The plan names the current milestone and the docs it relies on.
+
+Edit shared skills only in `.agents/skills/`. A copy or symlink under `.cursor/skills/` or `.claude/skills/` loads that skill a second time.

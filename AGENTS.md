@@ -4,6 +4,12 @@ JobFinder is a personal, single-user web app that collects IT job offers, normal
 
 This file is the single source of truth for every coding agent (Claude Code, Cursor, Grok, Codex). Tool-specific files only point here.
 
+## Roles
+
+- Claude Code owns requirements, architecture, planning, and code review.
+- Grok Build / Cursor checks the architecture independently, then implements, tests, and debugs.
+- This file is the shared policy. Tool mechanics stay in `CLAUDE.md` and `.cursor/rules/`.
+
 ## Status
 
 Planning phase: only docs exist. Before starting work, find the current milestone in [docs/05-roadmap.md](docs/05-roadmap.md).
@@ -45,15 +51,21 @@ Use only sources allowed by [ADR-0004](docs/adr/0004-data-source-policy.md): fix
 
 ## Workflow
 
+- Non-trivial work starts as a plan that names the current milestone in [docs/05-roadmap.md](docs/05-roadmap.md) and the docs it relies on. Application code follows acceptance of that plan.
+- Read the ADRs for an area before proposing a change to it.
 - Work test-first with the `tdd` skill (`.agents/skills/tdd`): each behaviour starts as a red test.
 - One milestone slice = one branch = one PR. Conventional commits (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`).
+- Create a commit or a push only when the user asks.
 - A second agent reviews every PR with the `code-review` skill before the user merges. Agents take turns on a branch; one agent edits a given file at a time.
 - A structural decision (new dependency, layer, source, or schema policy) gets a new ADR in `docs/adr/` following the existing format.
+- Explain a bug with a failing check and a cause before changing code. Use the `systematic-debugging` skill when it is available.
 - Secrets live in `.env` (git-ignored); every new setting gets a line in `.env.example`.
+- Shared skills live in `.agents/skills/<name>/SKILL.md` with frontmatter `name` and `description`. Edit the skill body only under `.agents/skills/`. Grok Build loads that directory. Claude Code reads the same file when a skill is named.
 
 ## Definition of done
 
 - Tests for the new behaviour exist and the full suite is green (backend and frontend).
+- The test suite and linters for this change were run in this session, and their results were read, before the task is reported done.
 - `ruff check`, `ruff format --check`, the type checker and `lint-imports` pass.
 - If the API changed: `openapi.json` regenerated and committed, frontend types regenerated.
 - Docs and ADRs affected by the change are updated in the same PR.
