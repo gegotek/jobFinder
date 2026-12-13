@@ -63,6 +63,24 @@
       "description": "Imaging software for medical devices. Fictional sample offer."
     },
     {
+      "source": "sample_other",
+      "external_id": "other-7790",
+      "url": "https://example.com/other-board/7790",
+      "title": "C++ Software Engineer",
+      "company": "Contoso Medical Systems",
+      "work_mode": "remote",
+      "locations": ["Kraków"],
+      "skills": [
+        { "name": "C++", "level": "required" },
+        { "name": "Qt", "level": "required" }
+      ],
+      "salaries": [
+        { "contract": "b2b", "min": 25000, "max": 30000, "currency": "PLN", "period": "month", "gross": false }
+      ],
+      "published_at": "2026-12-08T10:00:00Z",
+      "description": "Same job as sample-002 on another board, with fewer cities and no seniority: exercises remote-ignores-cities and seniority resolution. Fictional sample offer."
+    },
+    {
       "external_id": "sample-003",
       "url": "https://example.com/jobs/sample-003",
       "title": "Software Architect",
@@ -203,6 +221,26 @@
       ],
       "published_at": "2026-12-09T15:00:00Z",
       "description": "No seniority field and no salary: exercises seniority inference from title and neutral salary scoring. Fictional sample offer."
+    },
+    {
+      "external_id": "sample-011",
+      "url": "https://example.com/jobs/sample-011",
+      "title": "Senior C++ Engineer (GPU Compute)",
+      "company": "Lucerne Compute",
+      "seniority": "senior",
+      "work_mode": "remote",
+      "locations": [],
+      "skills": [
+        { "name": "C++", "level": "required" },
+        { "name": "Rust", "level": "required" },
+        { "name": "CUDA", "level": "required" },
+        { "name": "Go", "level": "required" }
+      ],
+      "salaries": [
+        { "contract": "b2b", "min": 26000, "max": 32000, "currency": "PLN", "period": "month", "gross": false }
+      ],
+      "published_at": "2026-12-09T13:00:00Z",
+      "description": "Requires many skills outside the default profile: technology must score lower than sample-007. Fictional sample offer."
     }
   ]
 }

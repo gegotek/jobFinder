@@ -1,21 +1,36 @@
 # Glossary
 
+Domain terms as used in code, docs and conversations. Exact rules behind them: [07-domain-rules.md](07-domain-rules.md).
+
+**Data in**
+
 | Term | Meaning |
 |---|---|
-| **Source** | Where offers come from (`mock`, `json`, `jjit_mcp`, later `jjit_email`). Stored as `offers.source`. |
-| **Provider** | Adapter implementing the `JobProvider` port for one source: `fetch()` raw records, `normalize()` them. |
-| **Raw offer** | A source record exactly as received, kept in `offers.raw`. |
-| **Job offer** | The normalized domain entity `JobOffer`; one row in `offers`. |
-| **External id** | The offer's id within its source. `(source, external_id)` identifies a row. |
-| **Fingerprint** | Deterministic hash of normalized company, title, locations and seniority; equal fingerprints mean "the same job". |
-| **Canonical offer** | The row shown for a job; other rows with the same fingerprint are its **duplicates** (`canonical_id` set). |
-| **Sync run** | One execution of a provider's import, with counts and per-record errors. |
-| **Active offer** | An offer returned by the latest sync of its source; others are inactive (kept, hidden by default). |
+| **Source** | Where an offer was published: `jjit_mcp`, `sample`, later `jjit_email`. Stored as `offers.source`. |
+| **Provider** | How offers arrive: an adapter implementing the `JobProvider` port (`mock`, `json`). One provider can deliver several sources. |
+| **Snapshot provider** | Each sync returns the full current state of its sources, so a missing offer is deactivated. Opposite: **partial provider** (e.g. one assisted search), whose offers expire instead. |
+| **Assisted import** | Getting real JJIT offers by asking Claude.ai, with the official JJIT connector, for a file matching `import-schema.json`, then importing it with the `json` provider. |
+| **Sync run** | One execution of a provider, with counts and per-record errors. |
+| **Raw offer** | A record exactly as received, kept in `offers.raw`. |
+| **Job offer** | The normalized entity `JobOffer`; one row in `offers`, identified by `(source, external_id)`. |
+| **Live offer** | Not deactivated and not expired. A group is live if any of its rows is. |
+
+**Deduplication**
+
+| Term | Meaning |
+|---|---|
+| **Match key** | Hash of normalized company, sorted title tokens and location (ignored for remote offers). |
+| **Group** | Rows sharing a `group_key` (match key + resolved seniority): "the same job". |
+| **Representative** | The row shown for a group, chosen at query time: live first, then highest score, then most recently seen. The other rows are its **duplicates**. |
+
+**Ranking and tracking**
+
+| Term | Meaning |
+|---|---|
 | **Profile** | The user's matching criteria and weights. Exactly one is active. |
-| **Score** | 0–100 match of an offer against the active profile, with a **breakdown** per criterion. Deterministic and versioned (`scoring_version`). |
+| **Score** | 0–100 match of an offer against the active profile, with a **breakdown** per criterion. A group's score is the highest among its rows. |
 | **Criterion** | One scored dimension: technology, role_seniority, salary, work_mode, location. |
-| **Exclusion** | A profile rule (company, keyword) that forces score 0. |
-| **Offer state** | User's status for an offer: saved, applied, rejected, hidden, plus a note. |
-| **Saved jobs** | Offers with status saved or applied. |
-| **Assisted import** | Getting real JJIT offers by asking Claude.ai, with the official JJIT connector, to produce a file matching `import-schema.json`, then importing it. |
+| **Exclusion** | A profile rule (company, title keyword) that forces score 0. |
+| **Offer state** | The user's status for a job (saved, applied, rejected, hidden) and a note. Stored per row; a group shows its latest. |
+| **Saved jobs** | Groups with status saved or applied. |
 | **Analysis** | Optional LLM annotation of an offer (M7); never changes the score. |

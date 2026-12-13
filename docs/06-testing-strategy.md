@@ -1,5 +1,7 @@
 # 06 — Testing strategy
 
+How the code is tested and which cases must exist. Read before writing tests or test doubles.
+
 ## Principles
 
 - Test-first (`tdd` skill): write a red test for a behaviour, make it green, refactor.
@@ -12,10 +14,9 @@
 
 | Layer | Tool | What | Speed |
 |---|---|---|---|
-| Domain unit | pytest + hypothesis | normalization, fingerprint invariants, every scoring rule and exclusion | ms |
-| Provider golden | pytest | `normalize()` of each fixture in `tests/fixtures/<source>/` vs a committed expected JSON | ms |
-| Use case | pytest + fakes | `SyncOffers`, `SearchOffers`, `UpdateProfile` with `FakeProvider`, `InMemoryOfferRepository`, `FixedClock` | ms |
-| Repository contract | pytest, parametrized | one suite run against both `InMemoryOfferRepository` and `SqlAlchemyOfferRepository` (in-memory SQLite, migrations applied) | 10s of ms |
+| Domain unit | pytest + hypothesis | every rule in [07-domain-rules.md](07-domain-rules.md); property tests for the deduplication invariants | ms |
+| Provider golden | pytest | `normalize()` of each fixture in `tests/fixtures/<provider>/` vs a committed expected JSON | ms |
+| Use case | pytest | `SyncOffers`, `SearchOffers`, `UpdateProfile` with `FakeProvider`, `FixedClock` and the real `SqlAlchemyOfferRepository` on in-memory SQLite (migrations applied) | 10s of ms |
 | API | pytest + `httpx`/`TestClient` | status codes, schemas, problem+json, query parsing; app wired with a real SQLite in-memory DB | 10s of ms |
 | Contract drift | pytest | generated `openapi.json` equals the committed one | ms |
 | Architecture | import-linter | layer dependency rule | ms |
@@ -26,26 +27,40 @@
 
 | Port | Fake |
 |---|---|
-| `JobProvider` | `FakeProvider(raw_offers, normalize=…)`; also `MockProvider` itself, which is production code over fixtures |
-| `OfferRepository` | `InMemoryOfferRepository` (kept honest by the shared contract suite) |
+| `JobProvider` | `FakeProvider(raw_offers, snapshot=…)`; the `mock` provider itself is production code over the sample file |
+| `OfferRepository` | none: the real repository on in-memory SQLite is fast enough, and a hand-written fake would duplicate every search filter in Python |
 | `Clock` | `FixedClock(datetime)` with `advance()` |
 | `OfferAnalyzer` | `FakeAnalyzer(result)`; production default is `NullAnalyzer` |
 
-## Key cases (must exist by end of M3)
+## Key cases
 
-- Re-import of the same file: 0 created, N updated or unchanged.
-- Same job from two sources: one canonical, one duplicate; list shows one.
-- Offer disappears from a later sync of its source: `is_active = false`; other sources untouched.
+Domain rules (M1): one test per rule in [07-domain-rules.md](07-domain-rules.md), plus the acceptance examples in [01-requirements.md](01-requirements.md#acceptance-examples).
+
+Integration cases that must exist by the end of M3:
+
+**Sync**
+- Identical re-import: 0 created, all unchanged.
+- Snapshot provider: an offer missing from a later sync becomes inactive, for each source seen in that run; sources not in the run are untouched.
+- Partial provider: a later import with different offers deactivates nothing; an offer unseen for `JOBFINDER_OFFER_TTL_DAYS` stops being live (driven by `FixedClock.advance()`).
+- One file holding two sources: offers are stored under their own sources; the sync run lists both.
 - One malformed record: run `succeeded`, error recorded, other records stored.
-- Fingerprint ignores case, diacritics, legal suffix, gender tags, location order.
-- Score: excluded company → 0; missing salary → neutral; weights changed → totals change, breakdown sums to total.
-- `PUT /profile` re-scores; `PUT /offers/{id}/state` is idempotent; hidden offers excluded by default.
-- `POST /sync` with a path escaping the import dir → 400.
+
+**Search and groups**
+- Group score is the highest score among passing rows; sorting by score uses it.
+- A row filter (e.g. `source`) that only one row of a group passes still returns the group, represented by that row.
+- `status` filter uses the group state, even when the state was set on a non-representative row.
+- Representative goes inactive while a duplicate stays live: the group is still listed, represented by the live row.
+- `q=senior` finds "Senior C++ Software Engineer" (free text uses `search_text`, not `title_norm`).
+
+**API and security**
+- `PUT /profile` re-scores; `PUT /offers/{id}/state` is idempotent; hidden groups are excluded by default.
+- `POST /sync` with a `file` path escaping the import dir → 400.
+- A request with `Host: evil.example` → 400.
 
 ## Fixtures
 
-- `tests/fixtures/<source>/*.json`: raw payloads; for real sources, captured once and stripped of personal data.
-- `data/sample_jobs.json`: fictional offers used by the mock provider and for manual demos; covers a duplicate across sources and an excluded company.
+- `tests/fixtures/<provider>/*.json`: raw payloads; for real sources, captured once and stripped of personal data.
+- `data/sample_jobs.json`: fictional offers read by the `mock` provider; each offer's `description` says which rule it exercises.
 
 ## Coverage
 

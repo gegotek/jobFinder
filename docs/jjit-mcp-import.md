@@ -10,7 +10,7 @@ Why this route: see [ADR-0004](adr/0004-data-source-policy.md). The official JJI
 4. Import it: `jobfinder sync --provider json --file jjit-YYYY-MM-DD.json`, or use the Sync page in the dashboard.
 5. Check the sync run: per-record errors point at fields Claude filled incorrectly.
 
-Repeat whenever you want fresh offers; re-imports update existing offers and mark missing ones inactive.
+Repeat whenever you want fresh offers. Re-imports update existing offers. An assisted search is a partial import, so offers missing from it are not deactivated; they stop being live after `JOBFINDER_OFFER_TTL_DAYS` without appearing in any import ([07 §3](07-domain-rules.md#3-live-offers)).
 
 ## Prompt
 

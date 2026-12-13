@@ -1,5 +1,7 @@
 # 04 — REST API contract
 
+Endpoints, parameters and response shapes. Read before touching an endpoint or a frontend API call. What the parameters mean in domain terms (groups, live, score) is in [07-domain-rules.md](07-domain-rules.md).
+
 Base path `/api/v1`, JSON, UTF-8. FastAPI generates `openapi.json`; the committed copy at `backend/openapi.json` is the contract, and the frontend's TypeScript types are generated from it. A test fails when the generated schema differs from the committed one.
 
 Errors use `application/problem+json` (RFC 9457):
@@ -28,24 +30,30 @@ Saved jobs are `GET /offers?status=saved,applied`; there is no separate endpoint
 
 ### `GET /offers`
 
-Query parameters (all optional):
+Returns groups: one representative offer per job ([07 §4](07-domain-rules.md#4-groups-in-search)). Query parameters, all optional:
+
+**Row filters**: a group is returned if at least one of its rows passes.
 
 | Param | Type | Notes |
 |---|---|---|
-| `q` | string | Matches title, company, skills (case/diacritic-insensitive) |
-| `skills` | csv | All listed skills must be present |
-| `seniority` | csv of enum | |
-| `work_mode` | csv of enum | |
-| `location` | string | City, normalized |
-| `contract` | `b2b` \| `employment` | Applies to salary filter and sort |
-| `salary_min` | int | PLN/month; offer max ≥ value |
+| `q` | string | Free text over title, company and skills; case- and diacritic-insensitive |
+| `skills` | csv | All listed skills present |
+| `seniority`, `work_mode` | csv of enum | |
+| `location` | string | City |
+| `contract` | `b2b` \| `employment` | Which salaries count for `salary_min` and salary sorting, as in [07 §5 Salary](07-domain-rules.md#salary). Default: the profile's `preferred_contract` |
+| `salary_min` | int | PLN / month; best eligible salary ≥ value |
 | `source` | csv | |
-| `min_score` | int 0–100 | |
-| `status` | csv of `saved,applied,rejected,hidden,none` | Default: everything except `hidden` |
-| `include_duplicates` | bool | Default `false` (canonical only) |
-| `include_inactive` | bool | Default `false` |
+
+**Group filters, sorting and paging**:
+
+| Param | Type | Notes |
+|---|---|---|
+| `min_score` | int 0–100 | On the group score |
+| `status` | csv of `saved,applied,rejected,hidden,none` | On the group state. Default: everything except `hidden` |
+| `include_inactive` | bool | Default `false`: live groups only |
+| `include_duplicates` | bool | Default `false`. `true` adds each group's other rows as `duplicates` |
 | `sort` | `score` \| `-score` \| `published_at` \| `-published_at` \| `salary` \| `-salary` | Default `-score` |
-| `page`, `page_size` | int | Default 1, 25; max page_size 100 |
+| `page`, `page_size` | int | Default 1, 25; `page_size` ≤ 100 |
 
 Response `200`:
 
@@ -66,8 +74,9 @@ Response `200`:
       "published_at": "2026-12-01T09:00:00Z",
       "score": 97,
       "status": "saved",
+      "group_key": "3f9c…:lead",
       "duplicate_count": 1,
-      "is_active": true
+      "live": true
     }
   ],
   "total": 134,
@@ -75,6 +84,8 @@ Response `200`:
   "page_size": 25
 }
 ```
+
+Each item is the group's representative row; `score`, `status` and `live` are group fields, and `total` counts groups.
 
 ### `GET /offers/{id}`
 
@@ -90,14 +101,14 @@ The list item plus `description`, `first_seen_at`, `last_seen_at`, `note`, the f
       { "criterion": "role_seniority", "points": 25, "max": 25, "reason": "lead; title matches 'tech lead'" },
       { "criterion": "salary", "points": 20, "max": 20, "reason": "b2b max 35000 ≥ 25000" },
       { "criterion": "work_mode", "points": 15, "max": 15, "reason": "remote" },
-      { "criterion": "location", "points": 2, "max": 5, "reason": "remote, no city match" }
+      { "criterion": "location", "points": 5, "max": 5, "reason": "remote (neutral)" }
     ]
   },
-  "duplicates": [{ "id": 31, "source": "json", "url": "..." }]
+  "duplicates": [{ "id": 31, "source": "sample_other", "url": "..." }]
 }
 ```
 
-`404` if the id does not exist. Requesting a duplicate's id returns that row, with `canonical_id` set.
+`404` if the id does not exist. Any row of a group can be requested; `duplicates` lists the other rows of its group, and `status` / `note` are the group's state.
 
 ### `PUT /offers/{id}/state`
 
@@ -110,7 +121,7 @@ Request `{ "status": "applied", "note": "Sent CV 2026-12-10" }` (`status` requir
   "required_skills": ["c++", "python"],
   "nice_skills": ["cmake", "linux", "docker"],
   "avoid_skills": ["php"],
-  "target_roles": ["tech lead", "architect", "senior"],
+  "target_roles": ["tech lead", "architect", "software engineer"],
   "seniority": ["senior", "lead", "principal"],
   "min_salary_pln_month": 25000,
   "preferred_contract": "b2b",
@@ -126,15 +137,19 @@ Request `{ "status": "applied", "note": "Sent CV 2026-12-10" }` (`status` requir
 
 ### `GET /providers`
 
-`[{ "name": "mock", "ready": true }, { "name": "json", "ready": true, "options": ["file"] }]`
+`[{ "name": "mock", "snapshot": true, "options": [] }, { "name": "json", "snapshot": false, "options": ["file"] }]`
 
 ### `POST /sync`
 
-Request `{ "provider": "json", "options": { "file": "sample_jobs.json" } }`. `file` is resolved inside `JOBFINDER_IMPORT_DIR` only; any path that escapes it is rejected with `400`. In the MVP the sync runs synchronously and returns `200` with the finished sync run. Payloads stay small, so a job queue is unnecessary; if runs become slow, this becomes `202` plus polling `GET /sync-runs/{id}`, recorded in an ADR.
+Request `{ "provider": "json", "options": { "file": "jjit-2026-12-13.json" } }`, or `{ "provider": "mock" }` for the sample data.
+
+- `file` is a name inside `JOBFINDER_IMPORT_DIR`; any path that escapes it → `400`.
+- The sync runs synchronously and returns `200` with the finished run. Payloads are small, so there is no job queue; if runs get slow, this becomes `202` plus polling `GET /sync-runs/{id}`, recorded in an ADR.
 
 ```json
-{ "id": 7, "source": "json", "status": "succeeded", "fetched": 10, "created": 8, "updated": 2,
-  "unchanged": 0, "deactivated": 0, "errors": [], "started_at": "...", "finished_at": "..." }
+{ "id": 7, "provider": "json", "sources": ["jjit_mcp"], "status": "succeeded",
+  "fetched": 10, "created": 8, "updated": 2, "unchanged": 0, "deactivated": 0,
+  "errors": [], "started_at": "...", "finished_at": "..." }
 ```
 
 `400` for an unknown provider or invalid options. A malformed file yields `succeeded` with per-record `errors`, or `failed` when the file as a whole is unreadable.

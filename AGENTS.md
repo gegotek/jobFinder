@@ -12,12 +12,13 @@ This file is the single source of truth for every coding agent (Claude Code, Cur
 
 ## Status
 
-Planning phase: only docs exist. Before starting work, find the current milestone in [docs/05-roadmap.md](docs/05-roadmap.md).
+The current milestone is in [docs/05-roadmap.md](docs/05-roadmap.md). Check it before starting work.
 
 ## Where to look
 
 - Changing behaviour or scope → [docs/01-requirements.md](docs/01-requirements.md)
 - Adding a module, layer or dependency → [docs/02-architecture.md](docs/02-architecture.md)
+- Touching normalization, deduplication, search grouping or scoring → [docs/07-domain-rules.md](docs/07-domain-rules.md)
 - Touching tables, migrations or the `JobOffer` model → [docs/03-data-model.md](docs/03-data-model.md)
 - Touching an endpoint or a frontend API call → [docs/04-api-contract.md](docs/04-api-contract.md)
 - Writing tests or test doubles → [docs/06-testing-strategy.md](docs/06-testing-strategy.md)
@@ -30,7 +31,7 @@ Modular monolith, pragmatic hexagonal ([ADR-0001](docs/adr/0001-modular-monolith
 
 ```
 backend/app/
-  domain/           pure Python: entities, value objects, fingerprint(), score()
+  domain/           pure Python: entities, value objects, match_key(), score()
   application/      use cases + ports.py (Protocols for everything external)
   infrastructure/   providers/, database/, llm/ — adapters implementing ports
   api/              FastAPI routers + Pydantic DTOs
@@ -58,6 +59,7 @@ Use only sources allowed by [ADR-0004](docs/adr/0004-data-source-policy.md): fix
 - Create a commit or a push only when the user asks.
 - A second agent reviews every PR with the `code-review` skill before the user merges. Agents take turns on a branch; one agent edits a given file at a time.
 - A structural decision (new dependency, layer, source, or schema policy) gets a new ADR in `docs/adr/` following the existing format.
+- Each rule or fact lives in one doc; other docs link to it. Business rules live only in `docs/07-domain-rules.md`. Each doc opens with one line saying what it covers and when to read it.
 - Explain a bug with a failing check and a cause before changing code. Use the `systematic-debugging` skill when it is available.
 - Secrets live in `.env` (git-ignored); every new setting gets a line in `.env.example`.
 - Shared skills live in `.agents/skills/<name>/SKILL.md` with frontmatter `name` and `description`. Edit the skill body only under `.agents/skills/`. Grok Build loads that directory. Claude Code reads the same file when a skill is named.

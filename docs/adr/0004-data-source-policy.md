@@ -18,7 +18,7 @@ The constraint for this project: do not assume unofficial API access is permitte
 Allowed sources, in order of preference:
 
 1. **Official programmatic access** granted by JJIT (to be asked at team@justjoin.it). None yet.
-2. **Assisted import via the official MCP connector**: the user asks Claude.ai (with the JJIT connector enabled) to search offers and output a JSON file valid against [import-schema.json](../import-schema.json), then imports it with the JSON provider as `source: "jjit_mcp"`. Procedure: [jjit-mcp-import.md](../jjit-mcp-import.md).
+2. **Assisted import via the official MCP connector**: the user asks Claude.ai (with the JJIT connector enabled) to search offers and output a JSON file valid against [import-schema.json](../import-schema.json), then imports it with the `json` provider; the offers carry `source: "jjit_mcp"`. Procedure: [jjit-mcp-import.md](../jjit-mcp-import.md).
 3. **The user's own JJIT alert e-mails**, read over IMAP from the user's mailbox (M5, optional, separate ADR for the parser).
 4. **Manual JSON imports** and **fixtures** for development.
 
