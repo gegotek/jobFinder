@@ -56,7 +56,7 @@ class JobProvider(Protocol):
     def normalize(self, raw: RawOffer) -> JobOffer: ...
 
 class OfferRepository(Protocol):
-    def upsert(self, offer: JobOffer) -> UpsertResult: ...       # created | updated | unchanged
+    def upsert(self, offer: JobOffer) -> UpsertResult: ...       # created | updated | unchanged, + previous match_key
     def regroup(self, match_keys: Iterable[str]) -> None: ...   # recompute group_key
     def deactivate_missing(self, sources: set[str], seen: set[tuple[str, str]]) -> int: ...
     def search(self, criteria: SearchCriteria) -> Page[GroupView]: ...
@@ -82,8 +82,8 @@ A **provider** is how offers arrive; a **source** is where they were published. 
 provider.fetch()
   → for each raw: provider.normalize(raw)          # pure, tested on fixtures
   → match_key(offer)                               # domain
-  → repo.upsert(offer) by (source, external_id)    # sets last_seen_at, expires_at
-  → repo.regroup(touched match_keys)
+  → repo.upsert(offer) by (source, external_id)    # sets last_seen_at, expires_at; returns previous match_key
+  → repo.regroup(touched match_keys)               # new keys and changed old keys, see 07 §2
   → score(offer, active profile) → repo.save_scores
   → if provider.snapshot: repo.deactivate_missing(sources seen in this run, ids seen)
   → save SyncRun with counts and per-record errors

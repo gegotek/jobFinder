@@ -69,10 +69,15 @@ Response `200`:
       "seniority": "lead",
       "work_mode": "remote",
       "locations": ["warszawa"],
-      "skills": [{ "name": "c++", "level": "required" }],
+      "skills": [
+        { "name": "c++", "level": "required" },
+        { "name": "python", "level": "required" },
+        { "name": "rust", "level": "required" },
+        { "name": "cmake", "level": "required" }
+      ],
       "salaries": [{ "contract": "b2b", "min_pln_month": 28000, "max_pln_month": 35000 }],
       "published_at": "2026-12-01T09:00:00Z",
-      "score": 97,
+      "score": 95,
       "status": "saved",
       "group_key": "3f9c…:lead",
       "duplicate_count": 1,
@@ -94,10 +99,10 @@ The list item plus `description`, `first_seen_at`, `last_seen_at`, `note`, the f
 ```json
 {
   "score": {
-    "total": 97,
+    "total": 95,
     "version": "1",
     "breakdown": [
-      { "criterion": "technology", "points": 35, "max": 35, "reason": "matched c++, python" },
+      { "criterion": "technology", "points": 29.75, "max": 35, "reason": "required skills known 3/4 (missing rust); profile core skills 2/2" },
       { "criterion": "role_seniority", "points": 25, "max": 25, "reason": "lead; title matches 'tech lead'" },
       { "criterion": "salary", "points": 20, "max": 20, "reason": "b2b max 35000 ≥ 25000" },
       { "criterion": "work_mode", "points": 15, "max": 15, "reason": "remote" },

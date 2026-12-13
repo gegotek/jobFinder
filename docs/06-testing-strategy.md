@@ -43,10 +43,11 @@ Integration cases that must exist by the end of M3:
 - Snapshot provider: an offer missing from a later sync becomes inactive, for each source seen in that run; sources not in the run are untouched.
 - Partial provider: a later import with different offers deactivates nothing; an offer unseen for `JOBFINDER_OFFER_TTL_DAYS` stops being live (driven by `FixedClock.advance()`).
 - One file holding two sources: offers are stored under their own sources; the sync run lists both.
+- An offer changes its title, so its `match_key` changes: the old key is regrouped too, and an unknown-seniority offer left under it no longer inherits the moved offer's seniority.
 - One malformed record: run `succeeded`, error recorded, other records stored.
 
 **Search and groups**
-- Group score is the highest score among passing rows; sorting by score uses it.
+- Group score is the highest score among passing live rows; sorting by score uses it. A live row scoring 40 and a dead row scoring 90 give the group 40, represented by the live row.
 - A row filter (e.g. `source`) that only one row of a group passes still returns the group, represented by that row.
 - `status` filter uses the group state, even when the state was set on a non-representative row.
 - Representative goes inactive while a duplicate stays live: the group is still listed, represented by the live row.

@@ -28,7 +28,7 @@ Domain terms as used in code, docs and conversations. Exact rules behind them: [
 | Term | Meaning |
 |---|---|
 | **Profile** | The user's matching criteria and weights. Exactly one is active. |
-| **Score** | 0–100 match of an offer against the active profile, with a **breakdown** per criterion. A group's score is the highest among its rows. |
+| **Score** | 0–100 match of an offer against the active profile, with a **breakdown** per criterion. A group's score is the highest among its live rows (all rows if none is live). |
 | **Criterion** | One scored dimension: technology, role_seniority, salary, work_mode, location. |
 | **Exclusion** | A profile rule (company, title keyword) that forces score 0. |
 | **Offer state** | The user's status for a job (saved, applied, rejected, hidden) and a note. Stored per row; a group shows its latest. |

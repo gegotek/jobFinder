@@ -35,7 +35,8 @@ Consequences:
 - "C++ Technical Lead" and "Technical Lead C++ (m/f)" match (`c++ technical`).
 - Remote offers match regardless of their city lists.
 - "Senior C++ Dev" and "Junior C++ Dev" at one company stay separate; an offer with unknown seniority joins the only known one.
-- Groups can change: when a second known seniority appears under a `match_key`, offers with unknown seniority leave the group and form their own. `group_key` is recomputed for every touched `match_key` on each sync.
+- Groups can change: when a second known seniority appears under a `match_key`, offers with unknown seniority leave the group and form their own.
+- `group_key` is recomputed on each sync for every touched `match_key`: the key of each upserted offer **and**, when its company, title or location changed, the key it had before. Otherwise offers left under the old key would keep a seniority inherited from an offer that is no longer there.
 
 Invariants (property-tested): `match_key` ignores case, diacritics, whitespace, legal suffixes, gender tags, title word order and, for remote offers, locations; it changes with company and title tokens. A group never mixes two different known seniorities.
 
@@ -51,11 +52,11 @@ The offer list shows groups, not rows.
 
 1. **Row filters** select rows: `q`, `skills`, `seniority`, `work_mode`, `location`, `contract` / `salary_min`, `source`. A group is a candidate when at least one of its rows passes.
 2. **Group fields** are computed from the passing rows:
-   - `score` = highest score among them;
+   - `score` = highest score among the **live** passing rows; if none is live (only with `include_inactive`), highest among all passing rows;
    - `live` = any of them is live;
    - `status` and `note` = the most recently updated state among **all** rows of the group.
 3. **Group filters** use group fields: `status`, `min_score`, `include_inactive` (default: live groups only). Sorting uses group fields too.
-4. **Representative**: the passing row that is live, then has the highest score, then the latest `last_seen_at`, then the lowest id. Its score therefore equals the group score. The other rows of the group are its **duplicates**.
+4. **Representative**: the passing row that is live, then has the highest score, then the latest `last_seen_at`, then the lowest id. Because both the group score and the representative prefer live rows, the representative's score equals the group score: a dead row with a higher score never inflates the score shown next to a live row. The other rows of the group are its **duplicates**.
 
 Nothing about representation is stored, so a row going inactive never hides a live duplicate.
 
