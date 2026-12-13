@@ -103,7 +103,7 @@ The list item plus `description`, `first_seen_at`, `last_seen_at`, `note`, the f
     "version": "1",
     "breakdown": [
       { "criterion": "technology", "points": 29.75, "max": 35, "reason": "required skills known 3/4 (missing rust); profile core skills 2/2" },
-      { "criterion": "role_seniority", "points": 25, "max": 25, "reason": "lead; title matches 'tech lead'" },
+      { "criterion": "role_seniority", "points": 25, "max": 25, "reason": "seniority lead in profile; title contains 'technical lead'" },
       { "criterion": "salary", "points": 20, "max": 20, "reason": "b2b max 35000 ≥ 25000" },
       { "criterion": "work_mode", "points": 15, "max": 15, "reason": "remote" },
       { "criterion": "location", "points": 5, "max": 5, "reason": "remote (neutral)" }
@@ -126,7 +126,7 @@ Request `{ "status": "applied", "note": "Sent CV 2026-12-10" }` (`status` requir
   "required_skills": ["c++", "python"],
   "nice_skills": ["cmake", "linux", "docker"],
   "avoid_skills": ["php"],
-  "target_roles": ["tech lead", "architect", "software engineer"],
+  "target_roles": ["tech lead", "technical lead", "architect", "software engineer"],
   "seniority": ["senior", "lead", "principal"],
   "min_salary_pln_month": 25000,
   "preferred_contract": "b2b",
