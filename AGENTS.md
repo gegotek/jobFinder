@@ -39,7 +39,7 @@ backend/app/
 frontend/src/
 ```
 
-- Dependencies point inward: `api` and `infrastructure` → `application` → `domain`. `domain` imports only the standard library; `import-linter` enforces this.
+- Dependencies point inward: `api` and `infrastructure` → `application` → `domain`. `import-linter` enforces this. `domain` imports only the standard library; `backend/tests/test_architecture.py` enforces that.
 - Ports exist only for I/O and real variation: `JobProvider`, `OfferRepository`, `Clock`, `OfferAnalyzer`. Everything else is a plain function or class.
 - Wire dependencies by hand in `main.py` and FastAPI `Depends`.
 - API DTOs are separate Pydantic models; domain entities stay framework-free.

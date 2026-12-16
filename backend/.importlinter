@@ -9,3 +9,13 @@ layers =
     app.api | app.infrastructure
     app.application
     app.domain
+
+[importlinter:contract:composition-root]
+name = Inner layers do not import the composition root
+type = forbidden
+source_modules =
+    app.domain
+    app.application
+forbidden_modules =
+    app.main
+    app.settings
