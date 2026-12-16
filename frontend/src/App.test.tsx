@@ -18,3 +18,11 @@ test('shows the API health status', async () => {
 
   expect(await screen.findByText('API status: ok')).toBeInTheDocument()
 })
+
+test('says the API is unavailable when the health check fails', async () => {
+  server.use(http.get('/api/v1/health', () => new HttpResponse(null, { status: 503 })))
+
+  render(<App />)
+
+  expect(await screen.findByText('API unavailable')).toBeInTheDocument()
+})

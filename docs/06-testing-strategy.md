@@ -19,7 +19,7 @@ How the code is tested and which cases must exist. Read before writing tests or 
 | Use case | pytest | `SyncOffers`, `SearchOffers`, `UpdateProfile` with `FakeProvider`, `FixedClock` and the real `SqlAlchemyOfferRepository` on in-memory SQLite (migrations applied) | 10s of ms |
 | API | pytest + `httpx`/`TestClient` | status codes, schemas, problem+json, query parsing; app wired with a real SQLite in-memory DB | 10s of ms |
 | Contract drift | pytest | generated `openapi.json` equals the committed one | ms |
-| Architecture | import-linter | layer dependency rule | ms |
+| Architecture | import-linter, pytest | layer dependency rule; `domain` imports only the standard library | ms |
 | Frontend component | vitest + Testing Library + MSW | filters ↔ URL, list rendering, state change, profile form validation | ms |
 | E2E (M6) | Playwright | import sample → list → open detail → save | seconds |
 

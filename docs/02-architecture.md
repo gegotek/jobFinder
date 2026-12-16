@@ -43,7 +43,7 @@ flowchart LR
 | `api/` | FastAPI routers, Pydantic DTOs, problem+json error handler, host check | `application`, `domain` |
 | `main.py`, `cli.py` | Composition root: read settings, build adapters, inject them into use cases | everything |
 
-`import-linter` enforces in CI: `domain` imports no other layer; `application` imports neither `infrastructure` nor `api`.
+`import-linter` enforces in CI: `domain` imports no other layer; `application` imports neither `infrastructure` nor `api`; neither of them imports `main` or `settings`. `tests/test_architecture.py` checks that `domain` imports only the standard library.
 
 ## Ports
 
@@ -101,7 +101,7 @@ Save the profile, then `RescoreAll` recomputes `offer_scores` for all offers in 
 
 ## Configuration
 
-`pydantic-settings`, read from the environment or `.env`:
+`pydantic-settings`, read from the environment or from `.env` in the repository root; the environment wins. Relative paths start at the repository root. In Docker Compose, `docker-compose.yml` lists each setting the backend container receives from the shell or `.env`, so a new setting needs a line there too. The three path settings are fixed in that file, with `data/` mounted read-only.
 
 | Setting | Default | Purpose |
 |---|---|---|

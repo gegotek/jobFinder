@@ -4,10 +4,19 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     environment:
+      # No value: passed through from the shell or .env, unset if neither has it.
+      # env_file is not used: Compose 2.23 fails when the file does not exist.
+      JOBFINDER_OFFER_TTL_DAYS:
+      JOBFINDER_ALLOWED_HOSTS:
+      JOBFINDER_LLM_ENABLED:
+      ANTHROPIC_API_KEY:
+      # Paths inside the container are fixed.
       JOBFINDER_DB_URL: sqlite:////data/jobfinder.db
-      JOBFINDER_ALLOWED_HOSTS: localhost,127.0.0.1
+      JOBFINDER_IMPORT_DIR: /host-data/imports
+      JOBFINDER_SAMPLE_FILE: /host-data/sample_jobs.json
     volumes:
       - jobfinder-data:/data
+      - ./data:/host-data:ro
 
   frontend:
     build: ./frontend

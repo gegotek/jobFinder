@@ -12,7 +12,7 @@ docker compose up --build
 
 The API is at <http://127.0.0.1:8000/api/v1/health>. The UI is at <http://127.0.0.1:5173> and calls that endpoint through the Vite proxy. Published ports are bound to `127.0.0.1` only. The SQLite file will live on the `jobfinder-data` volume (`/data/jobfinder.db` in the backend container).
 
-Copy `.env.example` to `.env` to override settings. Without Docker, from `backend/`:
+To override settings, copy `.env.example` to `.env` in the repository root. The file is optional. Compose passes its settings to the backend, except the database, import and sample paths, which are fixed inside the container. Without Docker, from `backend/`:
 
 ```bash
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
