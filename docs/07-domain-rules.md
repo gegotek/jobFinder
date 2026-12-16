@@ -8,11 +8,12 @@ Contents: [Normalization](#1-normalization) · [Deduplication](#2-deduplication)
 
 Applied by each provider's `normalize()` result before storage.
 
-- **Salary**: one entry per contract type. Hourly × 168, yearly ÷ 12. Other currencies converted to PLN with a static rate table from configuration; the rate used is recorded with the offer. The gross flag is kept as published.
-- **Seniority**: the source's field if it maps to a known value. Otherwise the first match in the title, checked in this order: `principal`, `architect` → principal; `lead`, `tech lead`, `staff` → lead; `senior` → senior; `mid`, `regular` → mid; `junior` → junior. No match → unknown.
-- **Skills**: lowercase, trimmed, aliased (`cpp` → `c++`, `golang` → `go`, `k8s` → `kubernetes`, `js` → `javascript`).
+- **Salary**: one entry per contract type. Hourly × 168, yearly ÷ 12. Other currencies converted to PLN with a static rate table from configuration; the rate used is recorded with the offer. The gross flag is kept as published. An entry without `min` and `max` means the salary is hidden; it is kept, because it still names the contract type.
+- **Seniority**: the source's field if it maps to a known value. Otherwise the first match in the title, checked in this order: `principal`, `architect` → principal; `lead`, `tech lead`, `staff` → lead; `senior` → senior; `mid`, `regular` → mid; `junior` → junior. No match → unknown. A known source value wins over the title, so "Lead Qt/QML Developer" published as senior stays senior.
+- **Skills**: lowercase, trimmed, aliased (`cpp` → `c++`, `golang` → `go`, `k8s` → `kubernetes`, `js` → `javascript`, `c/c++` → `c++`, `amazon aws` → `aws`, `ms azure` → `azure`).
 - **Cities**: lowercase, diacritics removed (`ł` → `l`), aliased (`warsaw` → `warszawa`).
 - **Search text**: title, company and skill names, lowercase, diacritics removed, joined with spaces. Free-text search (`q`) matches against it.
+- **Change detection**: a re-imported offer is unchanged when its normalized fields are equal, ignoring the query string of `url`: JJIT links carry a tracking id that differs in every export. The URL itself is stored as received.
 
 ## 2. Deduplication
 
@@ -43,7 +44,8 @@ Invariants (property-tested): `match_key` ignores case, diacritics, whitespace, 
 ## 3. Live offers
 
 - **Snapshot sources** (each sync returns the full current state): an offer missing from a later sync of its source gets `is_active = false`.
-- **Partial sources** (e.g. one assisted JJIT search): nothing is deactivated; each sync sets `expires_at = last_seen_at + JOBFINDER_OFFER_TTL_DAYS` (default 30).
+- **Partial sources** (e.g. one assisted JJIT search): nothing is deactivated; an offer stops being live `JOBFINDER_OFFER_TTL_DAYS` (default 30) after `last_seen_at`.
+- **Expiry**: each sync sets `expires_at` to the earlier of the expiry date published by the source (if any) and, for partial sources, the TTL date above. Empty when neither applies.
 - An offer is **live** when `is_active` and (`expires_at` is empty or later than now). `now` comes from the `Clock` port.
 
 ## 4. Groups in search
@@ -86,8 +88,8 @@ So an offer requiring C++, Rust, CUDA and Go scores lower than one requiring onl
 
 ### Salary
 
-- **Eligible salaries**: profile prefers `employment` → employment salaries only. Profile prefers `b2b` → both, with employment **gross** compared 1:1 with B2B **net** (a deliberate simplification).
-- **Best** = the highest maximum among eligible salaries.
+- **Eligible salaries**: only entries with an amount count; a hidden salary is not eligible. Profile prefers `employment` → employment salaries only. Profile prefers `b2b` → both, with employment **gross** compared 1:1 with B2B **net** (a deliberate simplification).
+- **Best** = the highest maximum among eligible salaries (the minimum when an entry has no maximum).
 - No profile minimum → 1.0. No eligible salary → 0.5. Best ≥ minimum → 1.0. Below that, linear down to 0 at 70% of the minimum.
 - The reason names the salary used, e.g. `employment max 30000 (gross, 1:1) ≥ 25000`.
 

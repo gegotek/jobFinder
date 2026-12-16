@@ -81,6 +81,11 @@
           }
         },
         "published_at": { "type": "string", "format": "date-time" },
+        "expires_at": {
+          "description": "When the source says the offer ends (JJIT: expiredAt). Omit if unknown.",
+          "type": "string",
+          "format": "date-time"
+        },
         "description": { "type": "string" }
       }
     }

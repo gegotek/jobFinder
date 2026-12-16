@@ -37,6 +37,7 @@ class JobOffer:
     skills: tuple[Skill, ...]
     salaries: tuple[Salary, ...]              # at most one per contract type
     published_at: datetime | None
+    source_expires_at: datetime | None        # expiry published by the source; see 07 §3
     description: str | None
     raw: Mapping[str, Any]                    # source payload as received
 
@@ -89,7 +90,7 @@ One row per offer per source.
 | `description` | TEXT NULL | |
 | `published_at`, `first_seen_at`, `last_seen_at` | DATETIME | UTC |
 | `is_active` | BOOLEAN | cleared by a snapshot sync that no longer returns the offer |
-| `expires_at` | DATETIME NULL | set for partial sources only |
+| `expires_at` | DATETIME NULL | effective expiry, computed as in [07 §3](07-domain-rules.md#3-live-offers) |
 | `match_key`, `group_key` | TEXT NOT NULL | deduplication keys |
 | `raw` | JSON NOT NULL | for re-normalization without re-fetching |
 

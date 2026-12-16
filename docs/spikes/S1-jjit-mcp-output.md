@@ -1,6 +1,6 @@
 # Spike S1: what the official JJIT connector really returns
 
-- Status: open
+- Status: done (2026-12-16)
 - Owner: user runs the prompts in Claude.ai; Claude Code analyzes and updates the docs
 - Timebox: about 1 hour
 
@@ -46,19 +46,28 @@ Output two code blocks: first the search result, then a JSON array with the 3 ge
 
 ## Findings
 
-_To be filled in after the run._
+Based on one raw search (10 of 309 offers), three raw `get_offer` results and an assisted export of 30 offers.
 
 | # | Question | Answer | Impact on schema / docs |
 |---|---|---|---|
-| 1 | Parameters | | |
-| 2 | Fields | | |
-| 3 | Identity | | |
-| 4 | Salary | | |
-| 5 | Enumerations | | |
-| 6 | Description | | |
-| 7 | Paging | | |
-| 8 | Transcription fidelity | | |
+| 1 | Parameters | `search_offers`: all optional, including `keyword`, `skill`, `city`, `experienceLevels`, `remoteWorkOptions`, `employmentTypes`, `minSalary` (PLN per month), `withSalary`, `page` (1–10). `get_offer`: `slug`. | None |
+| 2 | Fields | Search: slug, title, company, url, cities, workplaceType, experienceLevel, workingTime, salaries, requiredSkills (names), publishedAt. `get_offer` adds niceToHaveSkills, skill levels, languages, expiredAt, isActive, companySize, hybridWorkSchedule and description. | `expires_at` added. The other extra fields are left out: no rule uses them. |
+| 3 | Identity | `slug`, the same in both tools and in two exports made on different days. The URL carries a `utm_id` that changes between calls. | `external_id` = slug confirmed. Change detection ignores the URL's query string. |
+| 4 | Salary | A list with one entry per contract type: `from`, `to`, `currency`, `unit`, `gross`. Seen: PLN, EUR, USD; hour, month, year. B2B is net, permanent is gross. A hidden salary is an entry with null amounts (8 of 10 raw offers). | Hidden salaries are kept and score neutrally. |
+| 5 | Enumerations | Declared levels: intern, junior, mid, senior, manager, c_level; there is no lead, so "Lead …" offers come back as senior. Declared work modes: remote, hybrid, office, mobile. Contract type `any` is returned but not declared. Skills are free text (`C/C++`, `Amazon AWS`, `MS Azure`). | Explicit mapping in the import prompt; new skill aliases. |
+| 6 | Description | Plain text. The connector cuts it at about 4000 characters and ends it with `...`. The 2000-character limit in our prompt cut 28 of 30 offers mid-sentence. | Prompt limit raised to 4000. |
+| 7 | Paging | 10 per page, at most 10 pages, so 100 offers per search; `total` is returned. The test search matched 309. | Noted in the import procedure. |
+| 8 | Transcription fidelity | The 30-offer export is valid against the schema, with no duplicates. The user compared 5 offers with the website and found no differences. An earlier 50-offer export was unusable: text before the JSON and fragments missing in several places, possibly lost while copying. | Export limited to 30 offers; stricter "JSON only" wording; copy with the button. |
+
+Not verified:
+
+- The raw form of a `manager` offer and of a non-empty `niceToHaveSkills`; both were seen only after Claude's conversion.
+- Yearly salaries: none of the 5 compared offers had one.
+- The revised prompt (4000-character descriptions, `expires_at`, explicit mapping) has not been run yet. Longer descriptions make a cut-off answer more likely.
 
 ## Decision
 
-_To be filled in: schema changes, normalization changes, and whether assisted import is good enough as the M5 data source._
+- Assisted import is good enough as the M5 data source, at up to 30 offers per export and with schema validation on import.
+- The schema gains one optional field, `expires_at`; `schema_version` stays `"1"` because existing files remain valid.
+- The source's seniority still wins over the title. Filtering by `lead` therefore misses JJIT offers titled "Lead" but published as senior; the default profile accepts both levels, so their score is not affected.
+- Rules changed: [07 §1](../07-domain-rules.md#1-normalization), [07 §3](../07-domain-rules.md#3-live-offers) and [07 §5](../07-domain-rules.md#5-scoring). The value mapping lives in the prompt in [jjit-mcp-import.md](../jjit-mcp-import.md).

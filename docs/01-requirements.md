@@ -50,7 +50,9 @@ Offer ids refer to [data/sample_jobs.json](../data/sample_jobs.json); scores use
 
 **Sync**
 - Running `jobfinder sync --provider mock` twice yields the same number of offers; the second run reports 0 created and all offers unchanged.
-- Two assisted imports with different search filters: offers from the first stay live after the second; they expire `JOBFINDER_OFFER_TTL_DAYS` after they were last seen.
+- Two assisted imports with different search filters: offers from the first stay live after the second; they expire `JOBFINDER_OFFER_TTL_DAYS` after they were last seen, or on the expiry date published by the source if that is earlier.
+- Re-importing an offer whose URL differs only in its query string reports it as unchanged.
+- `sample-013` has a published expiry date in the past: it is imported but absent from the default list.
 
 **Deduplication**
 - `sample-001` "C++ Technical Lead" and `other-7781` "Technical Lead C++ (m/f)" form one group: shown once, with one duplicate in the detail view.
@@ -63,6 +65,7 @@ Offer ids refer to [data/sample_jobs.json](../data/sample_jobs.json); scores use
 - `sample-006` contains the excluded keyword "embedded automotive" and scores 0 with reason `excluded`.
 - With `preferred_contract = employment`, an offer with only a B2B salary gets neutral salary points (0.5). With `b2b`, an offer with only employment 30 000 gross counts as 30 000 against the minimum.
 - A remote offer gets full location points regardless of its cities.
+- `sample-012` has a hidden salary and gets neutral salary points (0.5).
 
 **State**
 - Marking an offer `hidden` removes its group from the default list; it stays reachable with `status=hidden`.
