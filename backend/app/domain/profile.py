@@ -1,0 +1,45 @@
+from dataclasses import dataclass
+
+from app.domain.offer import ContractType, Seniority
+
+
+@dataclass(frozen=True)
+class Weights:
+    technology: int = 35
+    role_seniority: int = 25
+    salary: int = 20
+    work_mode: int = 15
+    location: int = 5
+
+    def __post_init__(self) -> None:
+        values = (
+            self.technology,
+            self.role_seniority,
+            self.salary,
+            self.work_mode,
+            self.location,
+        )
+        if any(value < 0 for value in values):
+            raise ValueError("weights must be non-negative")
+        if sum(values) != 100:
+            raise ValueError("weights must sum to 100")
+
+
+@dataclass(frozen=True)
+class Profile:
+    required_skills: tuple[str, ...]
+    nice_skills: tuple[str, ...]
+    avoid_skills: tuple[str, ...]
+    target_roles: tuple[str, ...]
+    seniority: tuple[Seniority, ...]
+    min_salary_pln_month: int | None
+    preferred_contract: ContractType
+    remote_ok: bool
+    locations: tuple[str, ...]
+    excluded_companies: tuple[str, ...]
+    excluded_keywords: tuple[str, ...]
+    weights: Weights
+
+    def __post_init__(self) -> None:
+        if self.preferred_contract not in (ContractType.B2B, ContractType.EMPLOYMENT):
+            raise ValueError("preferred_contract must be b2b or employment")
