@@ -1,5 +1,6 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
+from app.domain.normalization import normalize_city, normalize_skill_name
 from app.domain.offer import ContractType, Seniority
 
 
@@ -43,3 +44,13 @@ class Profile:
     def __post_init__(self) -> None:
         if self.preferred_contract not in (ContractType.B2B, ContractType.EMPLOYMENT):
             raise ValueError("preferred_contract must be b2b or employment")
+
+
+def normalized_profile(profile: Profile) -> Profile:
+    return replace(
+        profile,
+        required_skills=tuple(normalize_skill_name(name) for name in profile.required_skills),
+        nice_skills=tuple(normalize_skill_name(name) for name in profile.nice_skills),
+        avoid_skills=tuple(normalize_skill_name(name) for name in profile.avoid_skills),
+        locations=tuple(normalize_city(city) for city in profile.locations),
+    )
