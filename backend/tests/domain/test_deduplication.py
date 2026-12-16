@@ -145,6 +145,11 @@ def test_title_level_splits_groups_when_the_board_published_one_seniority() -> N
     assert senior_group != lead_group
 
 
+def test_grouping_seniority_uses_the_field_when_the_title_names_no_level() -> None:
+    assert grouping_seniority(Seniority.SENIOR, "C++ Developer") is Seniority.SENIOR
+    assert grouping_seniority(Seniority.UNKNOWN, "Middleware Engineer") is Seniority.UNKNOWN
+
+
 def test_the_same_lead_title_groups_together_whatever_the_board_published() -> None:
     title = "Lead C++ Developer"
     key = match_key("Acme", title, WorkMode.REMOTE, [])
