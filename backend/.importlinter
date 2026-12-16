@@ -1,0 +1,11 @@
+[importlinter]
+root_packages =
+    app
+
+[importlinter:contract:layers]
+name = Layered architecture
+type = layers
+layers =
+    app.api | app.infrastructure
+    app.application
+    app.domain

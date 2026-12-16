@@ -1,0 +1,22 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      JOBFINDER_DB_URL: sqlite:////data/jobfinder.db
+      JOBFINDER_ALLOWED_HOSTS: localhost,127.0.0.1
+    volumes:
+      - jobfinder-data:/data
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5173:5173"
+    environment:
+      JOBFINDER_API_PROXY_TARGET: http://backend:8000
+    depends_on:
+      - backend
+
+volumes:
+  jobfinder-data:

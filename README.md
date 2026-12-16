@@ -4,6 +4,22 @@ Personal web app for finding and ranking IT job offers, starting with Just Join 
 
 **Status:** see the current milestone in the [roadmap](docs/05-roadmap.md).
 
+## Run
+
+```bash
+docker compose up --build
+```
+
+The API is at <http://127.0.0.1:8000/api/v1/health>. The UI is at <http://127.0.0.1:5173> and calls that endpoint through the Vite proxy. Published ports are bound to `127.0.0.1` only. The SQLite file will live on the `jobfinder-data` volume (`/data/jobfinder.db` in the backend container).
+
+Copy `.env.example` to `.env` to override settings. Without Docker, from `backend/`:
+
+```bash
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+From `frontend/`: `npm run dev`. It proxies `/api` to `http://127.0.0.1:8000`.
+
 ## Documentation
 
 Suggested reading order:
