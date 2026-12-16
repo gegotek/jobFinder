@@ -1,3 +1,4 @@
+import re
 import unicodedata
 from collections.abc import Iterable, Mapping
 from dataclasses import replace
@@ -7,6 +8,7 @@ from urllib.parse import urlsplit, urlunsplit
 from app.domain.offer import ContractType, JobOffer, Salary, Seniority, Skill, SkillLevel
 
 _TITLE_SEPARATORS = frozenset(" /,|()-\u2013")
+_GENDER_TAG = re.compile(r"\((?:[mfkwdxn]/)+[mfkwdxn]\)")
 _TITLE_LEVELS: tuple[tuple[tuple[str, ...], Seniority], ...] = (
     (("principal",), Seniority.PRINCIPAL),
     (("architect",), Seniority.PRINCIPAL),
@@ -72,8 +74,24 @@ def normalize_city(city: str) -> str:
     return _CITY_ALIASES.get(folded, folded)
 
 
+def title_tokens(title: str) -> tuple[str, ...]:
+    folded = _GENDER_TAG.sub(" ", fold_text(title))
+    tokens: list[str] = []
+    current: list[str] = []
+    for char in folded:
+        if char.isspace() or char in _TITLE_SEPARATORS:
+            if current:
+                tokens.append("".join(current))
+                current = []
+        else:
+            current.append(char)
+    if current:
+        tokens.append("".join(current))
+    return tuple(tokens)
+
+
 def title_seniority(title: str) -> Seniority:
-    tokens = _title_tokens(title)
+    tokens = title_tokens(title)
     for phrase, level in _TITLE_LEVELS:
         width = len(phrase)
         for start in range(len(tokens) - width + 1):
@@ -86,21 +104,6 @@ def resolve_seniority(published: Seniority, title: str) -> Seniority:
     if published is not Seniority.UNKNOWN:
         return published
     return title_seniority(title)
-
-
-def _title_tokens(title: str) -> list[str]:
-    tokens: list[str] = []
-    current: list[str] = []
-    for char in fold_text(title):
-        if char.isspace() or char in _TITLE_SEPARATORS:
-            if current:
-                tokens.append("".join(current))
-                current = []
-        else:
-            current.append(char)
-    if current:
-        tokens.append("".join(current))
-    return tokens
 
 
 def normalize_cities(cities: Iterable[str]) -> tuple[str, ...]:
