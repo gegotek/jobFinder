@@ -101,7 +101,7 @@ Save the profile, then `RescoreAll` recomputes `offer_scores` for all offers in 
 
 ## Configuration
 
-`pydantic-settings`, read from the environment or from `.env` in the repository root; the environment wins. Relative paths start at the repository root. Docker Compose does not load that file (Compose 2.23 would require it to exist). The three path settings are fixed in `docker-compose.yml`, with `data/` mounted read-only.
+`pydantic-settings`, read from the environment or from `.env` in the repository root; the environment wins. Relative paths start at the repository root. In Docker Compose, `docker-compose.yml` lists each setting the backend container receives from the shell or `.env`, so a new setting needs a line there too. The three path settings are fixed in that file, with `data/` mounted read-only.
 
 | Setting | Default | Purpose |
 |---|---|---|

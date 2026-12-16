@@ -3,9 +3,14 @@ services:
     build: ./backend
     ports:
       - "127.0.0.1:8000:8000"
-    # Paths inside the container. Compose 2.23 accepts env_file only as a string
-    # and requires the file to exist, so a missing .env must not be referenced.
     environment:
+      # No value: passed through from the shell or .env, unset if neither has it.
+      # env_file is not used: Compose 2.23 fails when the file does not exist.
+      JOBFINDER_OFFER_TTL_DAYS:
+      JOBFINDER_ALLOWED_HOSTS:
+      JOBFINDER_LLM_ENABLED:
+      ANTHROPIC_API_KEY:
+      # Paths inside the container are fixed.
       JOBFINDER_DB_URL: sqlite:////data/jobfinder.db
       JOBFINDER_IMPORT_DIR: /host-data/imports
       JOBFINDER_SAMPLE_FILE: /host-data/sample_jobs.json
