@@ -1,0 +1,54 @@
+import hashlib
+from collections.abc import Iterable
+
+from app.domain.normalization import company_norm, normalize_city, title_seniority, title_tokens
+from app.domain.offer import Seniority, WorkMode
+
+MATCH_KEY_VERSION = "1"
+
+_DROPPED_TITLE_TOKENS = frozenset(
+    {"intern", "junior", "mid", "regular", "senior", "staff", "lead", "principal", "expert"}
+)
+
+
+def match_key(company: str, title: str, work_mode: WorkMode, locations: Iterable[str]) -> str:
+    payload = "|".join(
+        (
+            MATCH_KEY_VERSION,
+            company_norm(company),
+            _title_norm(title),
+            _location_part(work_mode, locations),
+        )
+    )
+    return hashlib.sha1(payload.encode("utf-8")).hexdigest()
+
+
+def grouping_seniority(seniority: Seniority, title: str) -> Seniority:
+    named = title_seniority(title)
+    if named is not Seniority.UNKNOWN:
+        return named
+    return seniority
+
+
+def group_seniority(own: Seniority, others: Iterable[Seniority]) -> Seniority:
+    if own is not Seniority.UNKNOWN:
+        return own
+    known = {level for level in others if level is not Seniority.UNKNOWN}
+    if len(known) == 1:
+        return next(iter(known))
+    return Seniority.UNKNOWN
+
+
+def group_key(match_key: str, seniority: Seniority) -> str:
+    return f"{match_key}:{seniority.value}"
+
+
+def _title_norm(title: str) -> str:
+    kept = [token for token in title_tokens(title) if token not in _DROPPED_TITLE_TOKENS]
+    return " ".join(sorted(set(kept)))
+
+
+def _location_part(work_mode: WorkMode, locations: Iterable[str]) -> str:
+    if work_mode is WorkMode.REMOTE:
+        return "remote"
+    return ",".join(sorted({normalize_city(city) for city in locations}))

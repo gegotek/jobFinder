@@ -23,6 +23,7 @@ class Salary:
     gross: bool | None
     original_currency: str                    # e.g. "EUR"
     original_period: str                      # "hour" | "month" | "year"
+    rate_to_pln: Decimal                      # 1 for PLN; the rate used for the conversion
 
 @dataclass(frozen=True)
 class JobOffer:
@@ -85,7 +86,7 @@ One row per offer per source.
 | `seniority`, `work_mode` | TEXT NOT NULL | enum values |
 | `locations` | JSON | `["warszawa", "krakow"]` |
 | `skills` | JSON | `[{"name": "c++", "level": "required"}]` |
-| `salaries` | JSON | full list incl. original currency, period, gross flag |
+| `salaries` | JSON | full list incl. original currency, period, gross flag, `rate_to_pln` |
 | `salary_b2b_max`, `salary_emp_max` | INTEGER NULL | PLN / month, copied from `salaries` for plain-SQL filtering and sorting |
 | `description` | TEXT NULL | |
 | `published_at`, `first_seen_at`, `last_seen_at` | DATETIME | UTC |

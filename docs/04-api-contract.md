@@ -113,6 +113,10 @@ The list item plus `description`, `first_seen_at`, `last_seen_at`, `note`, the f
 }
 ```
 
+Points are shown with two decimals. `max` is the integer weight of that criterion.
+
+An excluded offer has `"total": 0` and one breakdown entry: `{ "criterion": "exclusion", "points": 0, "max": 0, "reason": "excluded: …" }`. The reason starts with `excluded`.
+
 `404` if the id does not exist. Any row of a group can be requested; `duplicates` lists the other rows of its group, and `status` / `note` are the group's state.
 
 ### `PUT /offers/{id}/state`

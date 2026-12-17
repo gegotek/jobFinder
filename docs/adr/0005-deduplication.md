@@ -1,6 +1,6 @@
 # ADR-0005: Two-level deduplication (identity key + group key)
 
-- Status: accepted, revised 2026-12-11 (design review: sorted title tokens, no stored canonical row, remote offers ignore cities, seniority resolved outside the hash)
+- Status: accepted, revised 2026-12-11 (design review: sorted title tokens, no stored canonical row, remote offers ignore cities, seniority resolved outside the hash); revised 2026-12-16 (grouping seniority is the level named in the title when the title names one, otherwise the offer's seniority)
 - Date: 2026-12-10
 
 ## Context
@@ -17,7 +17,7 @@ The first version stored a canonical row (`canonical_id`), hashed seniority and 
 
 1. **Identity**: `UNIQUE(source, external_id)`. A re-imported record updates its row; nothing new is created.
 2. **Match key**: a hash of normalized company, **sorted** title tokens and location, where remote offers ignore their cities.
-3. **Group key**: match key plus seniority, resolved outside the hash: an offer with unknown seniority joins the single known seniority under its match key. A hash cannot express "equal when both are known" without breaking transitivity, hence this separate step.
+3. **Group key**: match key plus seniority, resolved outside the hash. The seniority used for grouping is the level named in the title when the title names one, otherwise the offer's own seniority. An offer whose grouping seniority is unknown joins the single known grouping seniority under its match key. The offer's own seniority, used to filter, score and display, is unchanged: a title starting with "Lead" that a board published as senior stays senior on the offer. A hash cannot express "equal when both are known" without breaking transitivity, hence this separate step.
 4. **No stored canonical row.** The list shows one representative per group, chosen at query time. User state is stored per row; a group shows its most recently updated state.
 5. No fuzzy matching (edit distance, embeddings) in the MVP.
 
@@ -27,7 +27,8 @@ Exact rules: [07 §2 Deduplication](../07-domain-rules.md#2-deduplication) and [
 
 - Predictable: two rows are duplicates exactly when their group keys match, and a test can show why.
 - A row going inactive can never hide a live duplicate.
-- Groups are not permanent: when a second known seniority appears under a match key, offers with unknown seniority leave the group. User state survives because it is stored per row.
+- Groups are not permanent: when a second known grouping seniority appears under a match key, offers with unknown grouping seniority leave the group. User state survives because it is stored per row.
+- Two postings whose titles name different levels stay apart even when a board labels both with the same seniority. The same title published once as senior and once as lead still groups together.
 - Remaining misses: different wording ("Tech Lead" vs "Technical Leader") stays separate. Fix by extending normalization (bump `MATCH_KEY_VERSION`, recompute), or later an optional similarity step that suggests links for the user to confirm.
 - False merges are possible for one company with identically titled roles in one city (or two remote ones) at the same seniority; acceptable for a personal tool.
 - Search uses a window function per query; fine at personal scale.
