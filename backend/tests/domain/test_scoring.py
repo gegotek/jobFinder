@@ -23,6 +23,19 @@ def test_excluded_company_matches_by_company_norm() -> None:
     assert entry.reason.startswith("excluded")
 
 
+@pytest.mark.parametrize(
+    "title",
+    ["Embedded  Automotive Engineer", "Embedded\u00a0Automotive Engineer"],
+)
+def test_a_phrase_matches_across_repeated_or_non_breaking_spaces(title: str) -> None:
+    profile = replace(DEFAULT_PROFILE, excluded_keywords=("embedded automotive",))
+    excluded = score(make_offer(title=title), profile)
+    role = score(make_offer(title="C++ Technical  Lead", seniority=Seniority.LEAD), DEFAULT_PROFILE)
+
+    assert excluded.breakdown[0].criterion == "exclusion"
+    assert _criterion(role, "role_seniority").points == 25
+
+
 def test_excluded_keyword_matches_a_whole_phrase() -> None:
     profile = replace(DEFAULT_PROFILE, excluded_keywords=("java",))
 

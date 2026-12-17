@@ -215,8 +215,8 @@ def _city_matches(offer: JobOffer, profile: Profile) -> bool:
 
 
 def _phrase_in(phrase: str, text: str) -> bool:
-    folded_text = fold_text(text)
-    folded_phrase = fold_text(phrase).strip()
+    folded_text = " ".join(fold_text(text).split())
+    folded_phrase = " ".join(fold_text(phrase).split())
     if not folded_phrase:
         return False
     start = 0
