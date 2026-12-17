@@ -75,8 +75,8 @@ def company_norm(company: str) -> str:
 
 
 def normalize_skill_name(name: str) -> str:
-    folded = " ".join(fold_text(name).split())
-    return _SKILL_ALIASES.get(folded, folded)
+    lowered = " ".join(name.lower().split())
+    return _SKILL_ALIASES.get(lowered, lowered)
 
 
 def normalize_skills(skills: Iterable[Skill]) -> tuple[Skill, ...]:

@@ -152,6 +152,10 @@ def test_skill_aliases_ignore_case_and_extra_spaces(raw: str, expected: str) -> 
     assert normalize_skill_name(raw) == expected
 
 
+def test_skill_names_keep_diacritics() -> None:
+    assert normalize_skill_name("Zarządzanie interesariuszami") == "zarządzanie interesariuszami"
+
+
 def test_aliased_skills_collapse_and_required_wins() -> None:
     skills = normalize_skills(
         [
