@@ -226,6 +226,12 @@ def test_search_text_folds_company_and_keeps_seniority_in_the_title() -> None:
     assert "senior c++" in text
 
 
+def test_search_text_includes_skill_names() -> None:
+    text = search_text("Engineer", "Acme", (Skill("CMake", SkillLevel.REQUIRED),))
+
+    assert "cmake" in text
+
+
 def test_same_content_ignores_the_url_query_and_raw_payload() -> None:
     base = offer(
         url="https://example.com/jobs/1?utm=a", raw={"url": "https://example.com/jobs/1?utm=a"}

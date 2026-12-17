@@ -88,11 +88,23 @@ def test_legal_suffixes_do_not_change_the_company() -> None:
         ("VALORA OUTCOMES  SP. Z O.O.", "Valora Outcomes"),
         ("N7 Space Sp. z o. o. sp. k.", "N7 Space"),
         ("Foo, Inc.", "Foo"),
+        ("Acme GmbH", "Acme"),
+        ("Acme Ltd.", "Acme"),
     ]
     for left, right in pairs:
         assert match_key(left, "C++ Developer", WorkMode.REMOTE, []) == match_key(
             right, "C++ Developer", WorkMode.REMOTE, []
         )
+
+
+def test_visa_is_unchanged_and_a_name_that_is_only_a_suffix_is_kept() -> None:
+    visa = match_key("VISA", "Developer", WorkMode.REMOTE, [])
+    only_suffix = match_key("S.A.", "Developer", WorkMode.REMOTE, [])
+    other_suffix = match_key("GmbH", "Developer", WorkMode.REMOTE, [])
+
+    assert visa != match_key("VI", "Developer", WorkMode.REMOTE, [])
+    assert only_suffix == match_key("s.a.", "Developer", WorkMode.REMOTE, [])
+    assert only_suffix != other_suffix
 
 
 def test_suffixes_are_not_cut_out_of_a_word() -> None:
@@ -124,6 +136,13 @@ def test_gender_tag_and_seniority_word_do_not_change_the_title() -> None:
     tagged = match_key("Acme", "Senior Fullstack Developer (K/M/D)", WorkMode.REMOTE, [])
 
     assert plain == tagged
+
+
+def test_onsite_warsaw_and_warszawa_share_a_match_key() -> None:
+    warsaw = match_key("Acme", "C++ Developer", WorkMode.ONSITE, ["Warsaw"])
+    warszawa = match_key("Acme", "C++ Developer", WorkMode.ONSITE, ["Warszawa"])
+
+    assert warsaw == warszawa
 
 
 def test_onsite_city_order_does_not_matter() -> None:

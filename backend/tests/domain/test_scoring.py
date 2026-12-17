@@ -37,6 +37,28 @@ def test_a_phrase_matches_across_repeated_or_non_breaking_spaces(title: str) -> 
     assert _criterion(role, "role_seniority").points == 25
 
 
+def test_a_keyword_does_not_match_inside_a_word_or_a_tech_token() -> None:
+    java_script = replace(DEFAULT_PROFILE, excluded_keywords=("script",))
+    letter_c = replace(DEFAULT_PROFILE, excluded_keywords=("c",))
+
+    assert score(make_offer(title="JavaScript Developer"), java_script).breakdown[0].criterion != (
+        "exclusion"
+    )
+    assert score(make_offer(title="Script Developer"), java_script).breakdown[0].criterion == (
+        "exclusion"
+    )
+    for title in ("C++ Developer", "C# Developer"):
+        assert score(make_offer(title=title), letter_c).breakdown[0].criterion != "exclusion"
+
+
+def test_a_folded_keyword_matches_a_title_with_diacritics() -> None:
+    profile = replace(DEFAULT_PROFILE, excluded_keywords=("glowny",))
+
+    result = score(make_offer(title="Programista Główny"), profile)
+
+    assert result.breakdown[0].criterion == "exclusion"
+
+
 def test_excluded_keyword_matches_a_whole_phrase() -> None:
     profile = replace(DEFAULT_PROFILE, excluded_keywords=("java",))
 
