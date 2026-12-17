@@ -83,6 +83,8 @@ def normalize_skills(skills: Iterable[Skill]) -> tuple[Skill, ...]:
     levels: dict[str, SkillLevel] = {}
     for skill in skills:
         name = normalize_skill_name(skill.name)
+        if not name:
+            continue
         if name not in levels:
             order.append(name)
             levels[name] = skill.level

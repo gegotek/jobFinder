@@ -112,6 +112,12 @@ def test_skill_names_keep_diacritics() -> None:
     assert normalize_skill_name("Zarządzanie interesariuszami") == "zarządzanie interesariuszami"
 
 
+def test_normalize_skills_drops_a_blank_name() -> None:
+    skills = normalize_skills([Skill("  ", SkillLevel.REQUIRED), Skill("C++", SkillLevel.REQUIRED)])
+
+    assert skills == (Skill("c++", SkillLevel.REQUIRED),)
+
+
 def test_aliased_skills_collapse_and_required_wins() -> None:
     skills = normalize_skills(
         [

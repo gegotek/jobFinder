@@ -37,6 +37,19 @@ def test_a_phrase_matches_across_repeated_or_non_breaking_spaces(title: str) -> 
     assert _criterion(role, "role_seniority").points == 25
 
 
+def test_the_profile_phrase_is_folded_too() -> None:
+    accent = replace(DEFAULT_PROFILE, excluded_keywords=("Główny",))
+    spaced = replace(DEFAULT_PROFILE, excluded_keywords=("embedded  automotive",))
+
+    folded = score(make_offer(title="Programista Glowny"), accent)
+
+    assert folded.breakdown[0].criterion == "exclusion"
+    assert (
+        score(make_offer(title="Embedded Automotive Engineer"), spaced).breakdown[0].criterion
+        == "exclusion"
+    )
+
+
 def test_a_keyword_does_not_match_inside_a_word_or_a_tech_token() -> None:
     java_script = replace(DEFAULT_PROFILE, excluded_keywords=("script",))
     letter_c = replace(DEFAULT_PROFILE, excluded_keywords=("c",))
@@ -290,6 +303,14 @@ def test_repeated_profile_skills_do_not_lower_technology() -> None:
     assert profile.required_skills == ("c++", "python")
     assert profile.locations == ("warszawa",)
     assert _criterion(score(offer, profile), "technology").points == 28
+
+
+def test_a_blank_profile_skill_does_not_lower_technology() -> None:
+    profile = normalized_profile(replace(DEFAULT_PROFILE, required_skills=("c++", " ", "python")))
+    offer = make_offer(skills=required("c++", "python"))
+
+    assert profile.required_skills == ("c++", "python")
+    assert _criterion(score(offer, profile), "technology").points == 35
 
 
 def test_normalized_profile_folds_cities_aliases_skills_and_is_idempotent() -> None:

@@ -59,5 +59,7 @@ def normalized_profile(profile: Profile) -> Profile:
 def _unique_names(names: tuple[str, ...]) -> tuple[str, ...]:
     seen: dict[str, None] = {}
     for name in names:
-        seen.setdefault(normalize_skill_name(name), None)
+        normalized = normalize_skill_name(name)
+        if normalized:
+            seen.setdefault(normalized, None)
     return tuple(seen)
