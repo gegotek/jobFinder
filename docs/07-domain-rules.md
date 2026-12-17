@@ -69,7 +69,7 @@ Nothing about representation is stored, so a row going inactive never hides a li
 
 ## 5. Scoring
 
-`score(offer, profile)` returns a total 0–100 and a breakdown: one entry per criterion with points, maximum and a human-readable reason. `score()` expects an offer and a profile that are already normalized.
+`score(offer, profile)` returns a total 0–100 and a breakdown: one entry per criterion with points, maximum and a human-readable reason. `score()` expects an offer and a profile that are already normalized. A normalized profile stores each skill and each city once, after aliasing, in the order of first appearance, so `cpp` followed by `c++` is one skill.
 
 - **Exclusions first**: an offer whose company matches an excluded company under `company_norm` (so `XTB` excludes `XTB S.A.`), or whose title contains an excluded keyword as a whole phrase, scores 0. The breakdown is one entry: criterion `exclusion`, points 0, max 0, reason starting with `excluded`.
 - **Whole phrase** (excluded keywords and `target_roles`): fold the text (lowercase, diacritics removed, including `ł` → `l`) and collapse whitespace, including non-breaking spaces. The folded phrase must not touch a word character (letter, digit or `_`) on the left, nor a word character, `+` or `#` on the right. A multi-word phrase matches as that phrase. So `java` does not match "JavaScript Developer", `c` does not match `C++`, and `architect` does not match "Architecture".

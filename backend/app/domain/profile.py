@@ -1,6 +1,6 @@
 from dataclasses import dataclass, replace
 
-from app.domain.normalization import normalize_city, normalize_skill_name
+from app.domain.normalization import normalize_cities, normalize_skill_name
 from app.domain.offer import ContractType, Seniority
 
 
@@ -49,8 +49,15 @@ class Profile:
 def normalized_profile(profile: Profile) -> Profile:
     return replace(
         profile,
-        required_skills=tuple(normalize_skill_name(name) for name in profile.required_skills),
-        nice_skills=tuple(normalize_skill_name(name) for name in profile.nice_skills),
-        avoid_skills=tuple(normalize_skill_name(name) for name in profile.avoid_skills),
-        locations=tuple(normalize_city(city) for city in profile.locations),
+        required_skills=_unique_names(profile.required_skills),
+        nice_skills=_unique_names(profile.nice_skills),
+        avoid_skills=_unique_names(profile.avoid_skills),
+        locations=normalize_cities(profile.locations),
     )
+
+
+def _unique_names(names: tuple[str, ...]) -> tuple[str, ...]:
+    seen: dict[str, None] = {}
+    for name in names:
+        seen.setdefault(normalize_skill_name(name), None)
+    return tuple(seen)

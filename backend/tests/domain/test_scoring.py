@@ -241,6 +241,21 @@ def test_custom_weights_are_respected_and_a_zero_weight_is_listed() -> None:
     assert _criterion(result, "role_seniority").max == 0
 
 
+def test_repeated_profile_skills_do_not_lower_technology() -> None:
+    profile = normalized_profile(
+        replace(
+            DEFAULT_PROFILE,
+            required_skills=("c++", "cpp", "python"),
+            locations=("Warsaw", "Warszawa"),
+        )
+    )
+    offer = make_offer(title="Python Developer", seniority=Seniority.JUNIOR, skills=required("python"))
+
+    assert profile.required_skills == ("c++", "python")
+    assert profile.locations == ("warszawa",)
+    assert _criterion(score(offer, profile), "technology").points == 28
+
+
 def test_normalized_profile_folds_cities_aliases_skills_and_is_idempotent() -> None:
     profile = replace(
         DEFAULT_PROFILE,
