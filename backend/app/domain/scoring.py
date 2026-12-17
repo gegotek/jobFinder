@@ -118,7 +118,7 @@ def _salary(offer: JobOffer, profile: Profile) -> tuple[Fraction, int, str, str]
     chosen = _best_salary(offer, profile)
     if chosen is None:
         return Fraction(1, 2), weight, "salary", "no eligible salary"
-    amount = _amount(chosen)
+    amount = chosen.best_amount
     assert amount is not None
     minimum = profile.min_salary_pln_month
     if amount >= minimum:
@@ -165,8 +165,8 @@ def _best_salary(offer: JobOffer, profile: Profile) -> Salary | None:
     eligible = [item for item in offer.salaries if _is_eligible(item, profile)]
     if not eligible:
         return None
-    best = max(_amount(item) or 0 for item in eligible)
-    tied = [item for item in eligible if _amount(item) == best]
+    best = max(item.best_amount or 0 for item in eligible)
+    tied = [item for item in eligible if item.best_amount == best]
     for item in tied:
         if item.contract is profile.preferred_contract:
             return item
@@ -174,19 +174,11 @@ def _best_salary(offer: JobOffer, profile: Profile) -> Salary | None:
 
 
 def _is_eligible(salary: Salary, profile: Profile) -> bool:
-    if _amount(salary) is None:
-        return False
-    if salary.contract in (ContractType.MANDATE, ContractType.OTHER):
+    if salary.best_amount is None:
         return False
     if profile.preferred_contract is ContractType.EMPLOYMENT:
         return salary.contract is ContractType.EMPLOYMENT
     return salary.contract in (ContractType.B2B, ContractType.EMPLOYMENT)
-
-
-def _amount(salary: Salary) -> int | None:
-    if salary.max_pln_month is not None:
-        return salary.max_pln_month
-    return salary.min_pln_month
 
 
 def _salary_reason(

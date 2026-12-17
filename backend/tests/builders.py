@@ -135,11 +135,12 @@ def _sample_salaries(salaries: list[object]) -> tuple[Salary, ...]:
     return tuple(parsed)
 
 
-def _amount(value: object) -> int | None:
+def _amount(value: object) -> Decimal | None:
     if value is None:
         return None
-    assert isinstance(value, int | float)
-    return int(value) if isinstance(value, int) else None
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise AssertionError(value)
+    return Decimal(str(value))
 
 
 def _timestamp(value: object) -> datetime | None:

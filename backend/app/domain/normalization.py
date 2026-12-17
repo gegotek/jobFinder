@@ -13,7 +13,6 @@ _TITLE_LEVELS: tuple[tuple[tuple[str, ...], Seniority], ...] = (
     (("principal",), Seniority.PRINCIPAL),
     (("architect",), Seniority.PRINCIPAL),
     (("lead",), Seniority.LEAD),
-    (("tech", "lead"), Seniority.LEAD),
     (("staff",), Seniority.LEAD),
     (("senior",), Seniority.SENIOR),
     (("mid",), Seniority.MID),
@@ -213,15 +212,9 @@ def _convert(amount: Decimal | int | None, period: str, rate: Decimal) -> int | 
     return to_pln_month(Decimal(amount), period, rate)
 
 
-def _representative_amount(salary: Salary) -> int | None:
-    if salary.max_pln_month is not None:
-        return salary.max_pln_month
-    return salary.min_pln_month
-
-
 def _beats(candidate: Salary, current: Salary) -> bool:
-    candidate_amount = _representative_amount(candidate)
-    current_amount = _representative_amount(current)
+    candidate_amount = candidate.best_amount
+    current_amount = current.best_amount
     if candidate_amount is None:
         return False
     if current_amount is None:

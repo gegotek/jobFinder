@@ -1,4 +1,3 @@
-from dataclasses import replace
 from datetime import datetime
 from decimal import Decimal
 
@@ -15,53 +14,10 @@ from app.domain.normalization import (
     same_content,
     search_text,
 )
-from app.domain.offer import (
-    ContractType,
-    JobOffer,
-    Salary,
-    Seniority,
-    Skill,
-    SkillLevel,
-    WorkMode,
-)
+from app.domain.offer import ContractType, Seniority, Skill, SkillLevel
+from tests.builders import make_offer, make_salary
 
 RATES = {"EUR": Decimal("4.30"), "USD": Decimal("3.70")}
-
-
-def offer(**changes: object) -> JobOffer:
-    base = JobOffer(
-        source="sample",
-        external_id="sample-001",
-        url="https://example.com/jobs/1?utm=a",
-        title="Senior C++ Engineer",
-        company="Łódź Systems",
-        seniority=Seniority.SENIOR,
-        work_mode=WorkMode.REMOTE,
-        locations=("lodz",),
-        skills=(),
-        salaries=(),
-        published_at=datetime(2026, 12, 1),
-        source_expires_at=datetime(2026, 12, 20),
-        description=None,
-        raw={},
-    )
-    return replace(base, **changes)
-
-
-def salary(
-    contract: ContractType,
-    minimum: int | None,
-    maximum: int | None,
-) -> Salary:
-    return Salary(
-        contract=contract,
-        min_pln_month=minimum,
-        max_pln_month=maximum,
-        gross=False,
-        original_currency="PLN",
-        original_period="month",
-        rate_to_pln=Decimal(1),
-    )
 
 
 def test_hourly_pln_uses_168_hours() -> None:
@@ -120,17 +76,17 @@ def test_gross_flag_is_kept_as_published(gross: bool | None) -> None:
 
 
 def test_duplicate_contract_keeps_the_entry_with_an_amount() -> None:
-    hidden = salary(ContractType.OTHER, None, None)
-    visible = salary(ContractType.OTHER, 8000, 12000)
+    hidden = make_salary(contract=ContractType.OTHER, min_pln_month=None, max_pln_month=None)
+    visible = make_salary(contract=ContractType.OTHER, min_pln_month=8000, max_pln_month=12000)
 
     assert one_salary_per_contract([hidden, visible]) == (visible,)
     assert one_salary_per_contract([visible, hidden]) == (visible,)
 
 
 def test_duplicate_contract_keeps_the_highest_amount_and_the_first_tie() -> None:
-    low = salary(ContractType.B2B, 10000, 15000)
-    high = salary(ContractType.B2B, 11000, 18000)
-    tie = salary(ContractType.B2B, 12000, 18000)
+    low = make_salary(min_pln_month=10000, max_pln_month=15000)
+    high = make_salary(min_pln_month=11000, max_pln_month=18000)
+    tie = make_salary(min_pln_month=12000, max_pln_month=18000)
 
     assert one_salary_per_contract([low, high]) == (high,)
     assert one_salary_per_contract([high, tie]) == (high,)
@@ -233,10 +189,11 @@ def test_search_text_includes_skill_names() -> None:
 
 
 def test_same_content_ignores_the_url_query_and_raw_payload() -> None:
-    base = offer(
-        url="https://example.com/jobs/1?utm=a", raw={"url": "https://example.com/jobs/1?utm=a"}
+    base = make_offer(
+        url="https://example.com/jobs/1?utm=a",
+        raw={"url": "https://example.com/jobs/1?utm=a"},
     )
-    again = offer(url="https://example.com/jobs/1?utm=b", raw={"tracked": True})
+    again = make_offer(url="https://example.com/jobs/1?utm=b", raw={"tracked": True})
 
     assert same_content(base, again) is True
 
@@ -246,9 +203,9 @@ def test_same_content_ignores_the_url_query_and_raw_payload() -> None:
     [
         {"url": "https://example.com/jobs/2?utm=a"},
         {"title": "Senior Rust Engineer"},
-        {"salaries": (salary(ContractType.B2B, 1000, 2000),)},
+        {"salaries": (make_salary(min_pln_month=1000, max_pln_month=2000),)},
         {"source_expires_at": datetime(2026, 12, 31)},
     ],
 )
 def test_same_content_sees_a_real_field_change(changes: dict[str, object]) -> None:
-    assert same_content(offer(), offer(**changes)) is False
+    assert same_content(make_offer(), make_offer(**changes)) is False

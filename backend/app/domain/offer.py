@@ -51,6 +51,12 @@ class Salary:
     original_period: str
     rate_to_pln: Decimal
 
+    @property
+    def best_amount(self) -> int | None:
+        if self.max_pln_month is not None:
+            return self.max_pln_month
+        return self.min_pln_month
+
 
 @dataclass(frozen=True)
 class JobOffer:
