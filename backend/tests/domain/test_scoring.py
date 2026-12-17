@@ -4,6 +4,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from app.domain.normalization import normalize_cities
 from app.domain.offer import ContractType, Seniority, WorkMode
 from app.domain.profile import Weights, normalized_profile
 from app.domain.scoring import SCORING_VERSION, CriterionScore, Score, score
@@ -82,6 +83,7 @@ def test_an_avoided_required_skill_zeroes_technology() -> None:
     )
 
     assert _criterion(avoided, "technology").points == 0
+    assert _criterion(avoided, "technology").reason == "avoided required skill php"
     assert _criterion(only_nice, "technology").points == 35
 
 
@@ -173,6 +175,14 @@ def test_equal_amounts_name_the_preferred_contract() -> None:
     assert reason.startswith("b2b max 30000")
 
 
+def test_a_blank_city_scores_as_missing_data() -> None:
+    offer = make_offer(work_mode=WorkMode.HYBRID, locations=normalize_cities(["", "  "]))
+    result = score(offer, DEFAULT_PROFILE)
+
+    assert _criterion(result, "work_mode").points == 7.5
+    assert _criterion(result, "location").points == 2.5
+
+
 @pytest.mark.parametrize(
     ("work_mode", "locations", "remote_ok", "mode_points", "location_points"),
     [
@@ -249,7 +259,11 @@ def test_repeated_profile_skills_do_not_lower_technology() -> None:
             locations=("Warsaw", "Warszawa"),
         )
     )
-    offer = make_offer(title="Python Developer", seniority=Seniority.JUNIOR, skills=required("python"))
+    offer = make_offer(
+        title="Python Developer",
+        seniority=Seniority.JUNIOR,
+        skills=required("python"),
+    )
 
     assert profile.required_skills == ("c++", "python")
     assert profile.locations == ("warszawa",)

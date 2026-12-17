@@ -132,7 +132,9 @@ def resolve_seniority(published: Seniority, title: str) -> Seniority:
 def normalize_cities(cities: Iterable[str]) -> tuple[str, ...]:
     seen: dict[str, None] = {}
     for city in cities:
-        seen.setdefault(normalize_city(city), None)
+        name = normalize_city(city)
+        if name:
+            seen.setdefault(name, None)
     return tuple(seen)
 
 

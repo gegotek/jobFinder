@@ -12,7 +12,7 @@ Applied by each provider's `normalize()` result before storage.
 - **Salary amounts**: `amount × rate × period factor`, rounded once, half up, to whole PLN per month. Period factors: hour × 168, month × 1, year ÷ 12. PLN uses rate 1; every other currency uses the static rate table from configuration, and that rate is recorded on the entry as `rate_to_pln`. An unknown currency is an error for that record.
 - **Seniority**: the source's field if it maps to a known value. Otherwise the first match in the title, checked in this order: `principal`, `architect` → principal; `lead`, `tech lead`, `staff` → lead; `senior` → senior; `mid`, `regular` → mid; `junior` → junior. No match → unknown. A known source value wins over the title, so "Lead Qt/QML Developer" published as senior stays senior. Seniority words match as whole tokens, split the same way as `title_norm` ([§2](#2-deduplication)), so "Middleware" is not `mid` and "Leading Edge" is not `lead`. When the title names a level, that level is the offer's grouping seniority ([§2](#2-deduplication)). The offer's own `seniority` — used to filter, score and display — stays as resolved here.
 - **Skills**: lowercase, trimmed, aliased (`cpp` → `c++`, `golang` → `go`, `k8s` → `kubernetes`, `js` → `javascript`, `c/c++` → `c++`, `amazon aws` → `aws`, `ms azure` → `azure`). Diacritics are kept. After aliasing, a repeated name is stored once and `required` wins over `nice_to_have`. Order of first appearance is kept.
-- **Cities**: lowercase, diacritics removed (`ł` → `l`), aliased (`warsaw` → `warszawa`). Duplicates are dropped; order of first appearance is kept.
+- **Cities**: lowercase, diacritics removed (`ł` → `l`), aliased (`warsaw` → `warszawa`). A blank name is dropped. Duplicates are dropped; order of first appearance is kept.
 - **Search text**: title, company and skill names, lowercase, diacritics removed, joined with spaces. Free-text search (`q`) matches against it.
 - **Change detection**: a re-imported offer is unchanged when its normalized fields are equal, ignoring `raw` and the query string of `url`. JJIT links carry a tracking id that differs in every export, and `raw` contains the same URL. The URL itself is stored as received.
 
@@ -82,7 +82,7 @@ Nothing about representation is stored, so a row going inactive never hides a li
 - `coverage` = share of the offer's **required** skills that appear in the profile's `required_skills` or `nice_skills`. Offer lists no required skills → 0.5.
 - `core` = share of the profile's `required_skills` that appear anywhere in the offer. Profile has no required skills → 0.5.
 - Fraction = `0.6 × coverage + 0.4 × core`.
-- An offer-required skill on the profile's `avoid_skills` list → 0.
+- An offer-required skill on the profile's `avoid_skills` list → 0. The reason names that skill.
 
 So an offer requiring C++, Rust, CUDA and Go scores lower than one requiring only C++, for a C++ / Python profile.
 

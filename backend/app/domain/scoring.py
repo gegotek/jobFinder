@@ -62,8 +62,9 @@ def _exclusion_reason(offer: JobOffer, profile: Profile) -> str | None:
 def _technology(offer: JobOffer, profile: Profile) -> tuple[Fraction, int, str, str]:
     weight = profile.weights.technology
     required = [skill.name for skill in offer.skills if skill.level is SkillLevel.REQUIRED]
-    if any(name in profile.avoid_skills for name in required):
-        return Fraction(0), weight, "technology", "avoided required skill"
+    avoided = next((name for name in required if name in profile.avoid_skills), None)
+    if avoided is not None:
+        return Fraction(0), weight, "technology", f"avoided required skill {avoided}"
     known_to_profile = set(profile.required_skills) | set(profile.nice_skills)
     offer_names = {skill.name for skill in offer.skills}
     if required:
