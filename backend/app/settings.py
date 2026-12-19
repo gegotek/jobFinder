@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Annotated
 
@@ -59,8 +59,15 @@ class Settings(BaseSettings):
             return value
         parsed: dict[str, Decimal] = {}
         for key, amount in value.items():
-            rate = amount if isinstance(amount, Decimal) else Decimal(str(amount))
-            if rate <= 0:
-                raise ValueError("rates must be positive")
+            try:
+                rate = amount if isinstance(amount, Decimal) else Decimal(str(amount))
+            except (InvalidOperation, ValueError):
+                raise ValueError(
+                    f"JOBFINDER_RATES_TO_PLN: rate for {key} must be a number"
+                ) from None
+            if not rate.is_finite() or rate <= 0:
+                raise ValueError(
+                    f"JOBFINDER_RATES_TO_PLN: rate for {key} must be a positive number"
+                )
             parsed[str(key)] = rate
         return parsed

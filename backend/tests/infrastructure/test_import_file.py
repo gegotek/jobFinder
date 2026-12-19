@@ -36,6 +36,54 @@ def test_golden_import_normalizes_currency_period_and_hidden_salary() -> None:
     )
 
 
+def test_a_record_error_lists_every_invalid_field(tmp_path: Path) -> None:
+    provider = _provider(tmp_path, [_offer(company="", seniority="guru")])
+
+    with pytest.raises(RecordError) as caught:
+        provider.normalize(provider.fetch().offers[0])
+
+    message = str(caught.value)
+    assert "company" in message
+    assert "seniority" in message
+
+
+def test_an_amount_over_the_limit_is_a_record_error(tmp_path: Path) -> None:
+    provider = _provider(
+        tmp_path,
+        [
+            _offer(
+                salaries=[
+                    {"contract": "b2b", "min": 1_000_000_001, "currency": "PLN", "period": "month"}
+                ]
+            )
+        ],
+    )
+
+    with pytest.raises(RecordError, match="too large"):
+        provider.normalize(provider.fetch().offers[0])
+
+
+def test_a_nan_amount_is_a_record_error(tmp_path: Path) -> None:
+    path = tmp_path / "jobs.json"
+    path.write_text(
+        '{"schema_version": "1", "source": "sample", "offers": ['
+        '{"external_id": "a", "title": "Dev", "company": "Acme",'
+        ' "salaries": [{"contract": "b2b", "min": NaN, "currency": "PLN", "period": "month"}]}]}',
+        encoding="utf-8",
+    )
+    provider = JsonProvider(path, rates=RATES)
+
+    with pytest.raises(RecordError):
+        provider.normalize(provider.fetch().offers[0])
+
+
+def test_a_blank_title_or_company_is_a_record_error(tmp_path: Path) -> None:
+    for changes in ({"title": "   "}, {"company": "   "}):
+        provider = _provider(tmp_path, [_offer(**changes)])
+        with pytest.raises(RecordError, match="non-space"):
+            provider.normalize(provider.fetch().offers[0])
+
+
 def test_unknown_currency_is_a_record_error(tmp_path: Path) -> None:
     provider = _provider(
         tmp_path,

@@ -19,7 +19,7 @@ class ImportFileError(Exception):
 
 
 class RecordError(Exception):
-    """One offer record cannot be normalized. The rest of the file still imports."""
+    """One offer record cannot be normalized. Any such error fails the whole run."""
 
 
 @dataclass(frozen=True)

@@ -88,25 +88,21 @@ class SyncOffers:
         offers: list[JobOffer] = []
         errors: list[RecordFailure] = []
         seen: set[tuple[str, str]] = set()
-        for raw in raw_offers:
-            if raw.source is None or raw.external_id is None:
-                errors.append(
-                    RecordFailure(
-                        raw.source,
-                        raw.external_id,
-                        "offer needs a source and external_id",
-                    )
-                )
+        for index, raw in enumerate(raw_offers, start=1):
+            try:
+                offer = self._provider.normalize(raw)
+            except RecordError as error:
+                message = str(error)
+                if raw.source is None or raw.external_id is None:
+                    message = f"record {index}: {message}"
+                errors.append(RecordFailure(raw.source, raw.external_id, message))
                 continue
-            identity = (raw.source, raw.external_id)
+            identity = (offer.source, offer.external_id)
             if identity in seen:
-                errors.append(RecordFailure(raw.source, raw.external_id, "duplicate offer"))
+                errors.append(RecordFailure(offer.source, offer.external_id, "duplicate offer"))
                 continue
             seen.add(identity)
-            try:
-                offers.append(self._provider.normalize(raw))
-            except RecordError as error:
-                errors.append(RecordFailure(raw.source, raw.external_id, str(error)))
+            offers.append(offer)
         return offers, errors
 
     def _store(self, offers: list[JobOffer], snapshot: bool, seen_at: datetime) -> _Stored:

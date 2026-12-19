@@ -1,3 +1,4 @@
+import json
 from dataclasses import replace
 from datetime import UTC, timedelta
 from decimal import Decimal
@@ -11,7 +12,7 @@ from app.domain.offer import Seniority
 from app.infrastructure.database.engine import create_db_engine
 from app.infrastructure.database.migrate import upgrade_head
 from app.infrastructure.database.repository import SqlAlchemyOfferRepository
-from app.infrastructure.providers.import_file import MockProvider
+from app.infrastructure.providers.import_file import JsonProvider, MockProvider
 from app.settings import ROOT_DIR
 from tests.builders import make_offer, make_salary, required
 from tests.fakes import NOW, FakeProvider, FixedClock
@@ -297,6 +298,28 @@ def test_one_file_stores_each_source_and_lists_both(repository) -> None:
 
     assert result.sources == ("jjit_mcp", "sample")
     assert {item.offer.source for item in repository.stored_offers()} == {"jjit_mcp", "sample"}
+
+
+def test_a_record_without_an_id_names_its_position_and_reason(repository, tmp_path) -> None:
+    path = tmp_path / "jobs.json"
+    path.write_text(
+        json.dumps(
+            {
+                "schema_version": "1",
+                "source": "sample",
+                "offers": [
+                    {"external_id": "a", "title": "Dev", "company": "Acme"},
+                    "not-an-object",
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    run = SyncOffers(JsonProvider(path), repository, FixedClock(NOW), ttl_days=30).run()
+
+    assert run.status == "failed"
+    assert run.errors[0].error == "record 2: offer must be an object"
 
 
 def test_a_bad_file_fails_the_run_and_stores_nothing(repository) -> None:

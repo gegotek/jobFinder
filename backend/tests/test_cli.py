@@ -65,6 +65,53 @@ def test_bad_json_file_exits_with_failure(tmp_path: Path, monkeypatch: pytest.Mo
     assert main(["sync", "--provider", "json", "--file", "jobs.json"]) == 1
 
 
+def test_a_record_error_is_printed(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    imports = _point_at(tmp_path, monkeypatch)
+    (imports / "jobs.json").write_text(
+        json.dumps(
+            {
+                "schema_version": "1",
+                "source": "sample",
+                "offers": [
+                    {
+                        "external_id": "a",
+                        "title": "Dev",
+                        "company": "Acme",
+                        "salaries": [{"contract": "b2b", "currency": "CHF", "period": "month"}],
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    assert main(["sync", "--provider", "json", "--file", "jobs.json"]) == 1
+    printed = capsys.readouterr().out
+    assert "error sample a:" in printed
+    assert "unknown currency CHF" in printed
+
+
+@pytest.mark.parametrize("rate", ["abc", "NaN"])
+def test_a_bad_rate_exits_without_a_traceback(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    rate: str,
+) -> None:
+    _point_at(tmp_path, monkeypatch)
+    monkeypatch.setenv("JOBFINDER_RATES_TO_PLN", json.dumps({"EUR": rate}))
+
+    assert main(["sync", "--provider", "mock"]) == 1
+    captured = capsys.readouterr()
+    assert "JOBFINDER_RATES_TO_PLN" in captured.err
+    assert "Traceback" not in captured.err
+    assert "Traceback" not in captured.out
+
+
 def test_json_file_imports_its_offers(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

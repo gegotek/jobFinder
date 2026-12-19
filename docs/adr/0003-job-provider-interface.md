@@ -1,6 +1,6 @@
 # ADR-0003: Job provider interface with separate fetch and normalize
 
-- Status: accepted, revised 2026-12-18 (`snapshot` comes back from `fetch`, because a JSON file names it)
+- Status: accepted, revised 2026-12-18 (`snapshot` comes back from `fetch`; one bad record fails the whole run)
 - Date: 2026-12-10
 
 ## Context
@@ -41,5 +41,5 @@ class JobProvider(Protocol):
 
 - Mapping is testable offline and cheap to fix.
 - `raw` adds a few KB per offer; acceptable.
-- Errors are per record: a record that fails `normalize` is logged in the sync run and does not abort it.
+- Errors are collected per record, but one bad record fails the whole run and nothing already stored is changed.
 - A wrong `snapshot` flag is costly (mass deactivation), so it defaults to `false`.

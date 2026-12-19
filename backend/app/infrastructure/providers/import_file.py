@@ -287,7 +287,9 @@ def _instant(value: datetime | None) -> datetime | None:
 
 
 def _message(error: ValidationError) -> str:
-    detail = error.errors()[0]
-    location = ".".join(str(part) for part in detail["loc"])
-    text = str(detail["msg"])
-    return f"{location}: {text}" if location else text
+    parts: list[str] = []
+    for detail in error.errors():
+        location = ".".join(str(part) for part in detail["loc"])
+        text = str(detail["msg"])
+        parts.append(f"{location}: {text}" if location else text)
+    return "; ".join(parts)
