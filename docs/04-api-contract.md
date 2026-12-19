@@ -10,6 +10,8 @@ Errors use `application/problem+json` (RFC 9457):
 { "type": "about:blank", "title": "Offer not found", "status": 404, "detail": "No offer with id 42" }
 ```
 
+All API errors are problem+json, except the host check, which rejects the request earlier with plain text `400`.
+
 ## Endpoints
 
 | Method | Path | Purpose |
@@ -92,6 +94,8 @@ Response `200`:
 
 Each item is the group's representative row; `score`, `status` and `live` are group fields, and `total` counts groups.
 
+In responses, no state is `status: null`. `none` is only a filter value. `duplicates` in the list is `null` unless `include_duplicates=true`. In the detail it is always a list.
+
 ### `GET /offers/{id}`
 
 The list item plus `description`, `first_seen_at`, `last_seen_at`, `note`, the full score and duplicates:
@@ -117,11 +121,15 @@ Points are shown with two decimals. `max` is the integer weight of that criterio
 
 An excluded offer has `"total": 0` and one breakdown entry: `{ "criterion": "exclusion", "points": 0, "max": 0, "reason": "excluded: …" }`. The reason starts with `excluded`.
 
-`404` if the id does not exist. Any row of a group can be requested; `duplicates` lists the other rows of its group, and `status` / `note` are the group's state.
+`404` if the id does not exist. Any row of a group can be requested; `duplicates` lists the other rows of its group, and `status` / `note` are the group's state. In the detail, `score` belongs to the requested row; `live`, `status`, `note` and `duplicate_count` are group fields.
 
 ### `PUT /offers/{id}/state`
 
-Request `{ "status": "applied", "note": "Sent CV 2026-12-10" }` (`status` required, `note` optional). Idempotent. Response `200` with the stored state. `422` for an unknown status.
+Request `{ "status": "applied", "note": "Sent CV 2026-12-10" }` (`status` required, `note` optional). Idempotent. Response `200` with `{"status", "note"}`. `PUT` without `note` clears the note. `422` for an unknown status.
+
+### `DELETE /offers/{id}/state`
+
+Clears the state of every row in the group. Returns `204`, also when there was no state. `404` for an unknown id.
 
 ### `GET /profile`, `PUT /profile`
 
@@ -144,6 +152,8 @@ Request `{ "status": "applied", "note": "Sent CV 2026-12-10" }` (`status` requir
 
 `PUT` validates (weights are non-negative and sum to 100), stores the profile, re-scores synchronously and returns `200` with `{"profile": …, "rescored": 134}`.
 
+`GET /profile` before the first sync returns the normalized default profile and writes nothing. `PUT` then creates it, and the first sync keeps it.
+
 ### `GET /providers`
 
 `[{ "name": "mock", "snapshot": true, "options": [] }, { "name": "json", "snapshot": false, "options": ["file"] }]`
@@ -163,9 +173,11 @@ Request `{ "provider": "json", "options": { "file": "jjit-2026-12-13.json" } }`,
 
 `400` for an unknown provider or invalid options. Any invalid record fails the run and changes nothing. An unreadable file also yields `failed`.
 
+Malformed input (type, enum, range, unknown body field) → `422`. A well-formed sync request with an unknown provider, or unknown, missing or unusable options → `400`, with no sync run stored.
+
 ### `GET /sync-runs`
 
-Newest first, `page` / `page_size`.
+Newest first, `page` / `page_size`. Returns `{items, total, page, page_size}`, ordered by id descending.
 
 ## Versioning
 

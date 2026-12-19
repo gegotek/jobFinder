@@ -65,4 +65,4 @@ Integration cases that must exist by the end of M3:
 
 ## Coverage
 
-Reported in CI; targets domain ≥ 90%, overall ≥ 80%. A target is a signal, not a gate, until M3; after that, CI fails below it.
+Reported in CI; targets domain ≥ 90%, overall ≥ 80%. From M3, CI fails below those targets.

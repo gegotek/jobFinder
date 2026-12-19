@@ -38,7 +38,7 @@ flowchart LR
 | Layer | Contents | May import |
 |---|---|---|
 | `domain/` | Entities (`JobOffer`, `Salary`, `Skill`, `Profile`), enums, normalization helpers, `match_key()`, `group_seniority()`, `score()` | standard library only |
-| `application/` | Use cases (`SyncOffers`, `SearchOffers`, `UpdateOfferState`, `UpdateProfile`, `RescoreAll`) and `ports.py` | `domain` |
+| `application/` | Use cases (`SyncOffers`, `SearchOffers`, `GetProfile`, `UpdateProfile`, `RescoreAll`) and `ports.py` | `domain` |
 | `infrastructure/` | `providers/` (mock, json_file, later jjit_email), `database/` (SQLAlchemy models, repository, Alembic), `llm/` (M7) | `application`, `domain`, third-party libraries |
 | `api/` | FastAPI routers, Pydantic DTOs, problem+json error handler, host check | `application`, `domain` |
 | `main.py`, `cli.py`, `composition.py` | Composition root: `composition.py` reads settings and builds adapters; `main.py` and `cli.py` call it | everything |
@@ -61,9 +61,10 @@ class OfferRepository(Protocol):
     def deactivate_missing(self, sources: set[str], seen: set[tuple[str, str]]) -> int: ...
     def save_scores(self, profile_id: int, scores: Iterable[OfferScore]) -> None: ...
     def rekey(self) -> None: ...
-    def search(self, criteria: SearchCriteria) -> Page[GroupView]: ...   # M3
-    def get(self, offer_id: OfferId) -> OfferView | None: ...             # M3
-    def set_state(self, offer_id: OfferId, state: OfferState) -> None: ...  # M3
+    def search(self, criteria: SearchCriteria, profile_id: int, now: datetime) -> Page[GroupView]: ...
+    def get(self, offer_id: int, profile_id: int, now: datetime) -> OfferView | None: ...
+    def set_state(self, offer_id: int, status: OfferStatus, note: str | None, updated_at: datetime) -> bool: ...
+    def clear_state(self, offer_id: int) -> bool: ...
     # profile and sync-run persistence live here too until that hurts (YAGNI)
 
 class Clock(Protocol):
@@ -87,7 +88,9 @@ provider.fetch()                          # FetchedBatch: snapshot flag + raw re
   → save SyncRun
 ```
 
-A record error fails the whole run: the stored offers do not change, and the run lists every error. An unreadable file does the same with status `failed`. A partial import never deactivates anything, so two assisted searches with different filters do not erase each other ([07 §3](07-domain-rules.md#3-live-offers)). The first successful sync saves the default profile when none is stored and does not replace one that already exists. `main.py` will call `composition.py` when the API starts in M3; until then only the CLI does.
+A record error fails the whole run: the stored offers do not change, and the run lists every error. An unreadable file does the same with status `failed`. A partial import never deactivates anything, so two assisted searches with different filters do not erase each other ([07 §3](07-domain-rules.md#3-live-offers)). The first successful sync saves the default profile when none is stored and does not replace one that already exists.
+
+At API startup, `main.py` calls `composition.open_services`: migrate, recompute outdated scores, then serve requests. Each request gets its own repository instance, because `SqlAlchemyOfferRepository` keeps its open session on the instance. Sync and profile update share one write lock so they cannot overlap ([ADR-0002](adr/0002-sqlite-sqlalchemy.md)).
 
 ### Search (`GET /offers`)
 
@@ -95,7 +98,7 @@ One SQL query over `offers`, `offer_scores` and `user_offer_state`: row filters,
 
 ### Profile update (`PUT /profile`)
 
-Save the profile, then `RescoreAll` recomputes `offer_scores` for all offers in one transaction.
+Save the profile and recompute `offer_scores` for all offers in one transaction. The write lock serializes this with sync.
 
 ## Configuration
 

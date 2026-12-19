@@ -68,6 +68,19 @@ The offer list shows groups, not rows.
 
 Nothing about representation is stored, so a row going inactive never hides a live duplicate.
 
+Row-filter details:
+
+- `q` is folded with `fold_text` and split on whitespace. Every word must occur in `search_text` as a literal substring.
+- `skills` and `location` are normalized like offer data (`cpp` → `c++`, `Warsaw` → `warszawa`). A skill matches at either level. Blank filter values are ignored.
+- `contract` alone filters nothing. It selects which salaries count for `salary_min` and salary sorting.
+
+Group details:
+
+- Sorting by `salary` or `published_at` uses the representative's value. Missing values come last in both directions. Ties are ordered by representative id, ascending.
+- Duplicates are all other rows of the group, including rows that fail the filters or are not live.
+- When two states in a group have the same `updated_at`, the higher offer id wins. Setting state always refreshes `updated_at`, so the last write wins for the group.
+- Clearing state removes the state of every row in the group. Otherwise an older status on a duplicate would reappear.
+
 ## 5. Scoring
 
 `score(offer, profile)` returns a total 0–100 and a breakdown: one entry per criterion with points, maximum and a human-readable reason. `score()` expects an offer and a profile that are already normalized. A normalized profile stores each skill and each city once, after aliasing, in the order of first appearance, so `cpp` followed by `c++` is one skill.

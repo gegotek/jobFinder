@@ -2,12 +2,19 @@ from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from datetime import datetime
 
-from sqlalchemy import Engine, select
+from sqlalchemy import Engine, func, select
+from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
 from app.application.ports import (
+    DuplicateRef,
+    GroupView,
+    OfferStatus,
+    OfferView,
+    Page,
     RecordFailure,
     RunStatus,
+    SearchCriteria,
     StoredOffer,
     StoredProfile,
     SyncRun,
@@ -15,17 +22,25 @@ from app.application.ports import (
     UpsertResult,
 )
 from app.domain.deduplication import group_key, group_seniority, grouping_seniority
+from app.domain.lifecycle import is_live
 from app.domain.normalization import same_content
 from app.domain.offer import JobOffer, Seniority
 from app.domain.profile import Profile
-from app.domain.scoring import Score
+from app.domain.scoring import CriterionScore, Score
 from app.infrastructure.database.mapping import (
     offer_values,
     profile_from,
     profile_json,
     row_to_offer,
 )
-from app.infrastructure.database.models import OfferRow, OfferScoreRow, ProfileRow, SyncRunRow
+from app.infrastructure.database.models import (
+    OfferRow,
+    OfferScoreRow,
+    ProfileRow,
+    SyncRunRow,
+    UserOfferStateRow,
+)
+from app.infrastructure.database.search import search_groups
 
 
 class SqlAlchemyOfferRepository:
@@ -91,7 +106,11 @@ class SqlAlchemyOfferRepository:
         if not keys:
             return
         session = self._require()
-        rows = list(session.scalars(select(OfferRow).where(OfferRow.match_key.in_(keys))))
+        rows: list[OfferRow] = []
+        key_list = list(keys)
+        for start in range(0, len(key_list), 400):
+            chunk = key_list[start : start + 400]
+            rows.extend(session.scalars(select(OfferRow).where(OfferRow.match_key.in_(chunk))))
         grouped: dict[str, list[OfferRow]] = {}
         for row in rows:
             grouped.setdefault(row.match_key, []).append(row)
@@ -198,39 +217,186 @@ class SqlAlchemyOfferRepository:
         scored: Sequence[tuple[int, Score]],
         computed_at: datetime,
     ) -> None:
+        if not scored:
+            return
         session = self._require()
-        for offer_id, result in scored:
-            row = session.scalar(
+        rows = [
+            {
+                "offer_id": offer_id,
+                "profile_id": profile_id,
+                "score": result.total,
+                "breakdown": [
+                    {
+                        "criterion": item.criterion,
+                        "points": item.points,
+                        "max": item.max,
+                        "reason": item.reason,
+                    }
+                    for item in result.breakdown
+                ],
+                "scoring_version": result.version,
+                "computed_at": computed_at,
+            }
+            for offer_id, result in scored
+        ]
+        for start in range(0, len(rows), 100):
+            statement = insert(OfferScoreRow).values(rows[start : start + 100])
+            session.execute(
+                statement.on_conflict_do_update(
+                    index_elements=["offer_id", "profile_id"],
+                    set_={
+                        "score": statement.excluded.score,
+                        "breakdown": statement.excluded.breakdown,
+                        "scoring_version": statement.excluded.scoring_version,
+                        "computed_at": statement.excluded.computed_at,
+                    },
+                )
+            )
+
+    def has_outdated_scores(self, profile_id: int, version: str) -> bool:
+        with self._read() as session:
+            offer_ids = set(session.scalars(select(OfferRow.id)))
+            if not offer_ids:
+                return False
+            current = set(
+                session.scalars(
+                    select(OfferScoreRow.offer_id).where(
+                        OfferScoreRow.profile_id == profile_id,
+                        OfferScoreRow.scoring_version == version,
+                    )
+                )
+            )
+            return offer_ids != current
+
+    def search(self, criteria: SearchCriteria, profile_id: int, now: datetime) -> Page[GroupView]:
+        with self._read() as session:
+            return search_groups(session, criteria, profile_id, now)
+
+    def set_state(
+        self,
+        offer_id: int,
+        status: OfferStatus,
+        note: str | None,
+        updated_at: datetime,
+    ) -> bool:
+        session = self._require()
+        offer = session.get(OfferRow, offer_id)
+        if offer is None:
+            return False
+        row = session.get(UserOfferStateRow, offer_id)
+        if row is None:
+            session.add(
+                UserOfferStateRow(
+                    offer_id=offer_id,
+                    status=status.value,
+                    note=note,
+                    updated_at=updated_at,
+                )
+            )
+        else:
+            row.status = status.value
+            row.note = note
+            row.updated_at = updated_at
+        return True
+
+    def get(self, offer_id: int, profile_id: int, now: datetime) -> OfferView | None:
+        with self._read() as session:
+            row = session.get(OfferRow, offer_id)
+            if row is None:
+                return None
+            score_row = session.scalar(
                 select(OfferScoreRow).where(
                     OfferScoreRow.offer_id == offer_id,
                     OfferScoreRow.profile_id == profile_id,
                 )
             )
-            breakdown = [
-                {
-                    "criterion": item.criterion,
-                    "points": item.points,
-                    "max": item.max,
-                    "reason": item.reason,
-                }
-                for item in result.breakdown
-            ]
-            if row is None:
-                session.add(
-                    OfferScoreRow(
-                        offer_id=offer_id,
-                        profile_id=profile_id,
-                        score=result.total,
-                        breakdown=breakdown,
-                        scoring_version=result.version,
-                        computed_at=computed_at,
+            members = list(
+                session.scalars(
+                    select(OfferRow)
+                    .where(OfferRow.group_key == row.group_key)
+                    .order_by(OfferRow.id)
+                )
+            )
+            states = list(
+                session.scalars(
+                    select(UserOfferStateRow).where(
+                        UserOfferStateRow.offer_id.in_([member.id for member in members])
                     )
                 )
-            else:
-                row.score = result.total
-                row.breakdown = breakdown
-                row.scoring_version = result.version
-                row.computed_at = computed_at
+            )
+            latest = max(states, key=lambda item: (item.updated_at, item.offer_id), default=None)
+            duplicates = tuple(
+                DuplicateRef(id=member.id, source=member.source, url=member.url or "")
+                for member in members
+                if member.id != row.id
+            )
+            score = (
+                Score(0, "1", ())
+                if score_row is None
+                else Score(
+                    total=score_row.score,
+                    version=score_row.scoring_version,
+                    breakdown=tuple(
+                        CriterionScore(
+                            criterion=str(item["criterion"]),
+                            points=float(item["points"]),
+                            max=int(item["max"]),
+                            reason=str(item["reason"]),
+                        )
+                        for item in score_row.breakdown
+                    ),
+                )
+            )
+            return OfferView(
+                id=row.id,
+                offer=row_to_offer(row),
+                score=score,
+                status=None if latest is None else OfferStatus(latest.status),
+                note=None if latest is None else latest.note,
+                group_key=row.group_key,
+                live=any(is_live(member.is_active, member.expires_at, now) for member in members),
+                first_seen_at=row.first_seen_at,
+                last_seen_at=row.last_seen_at,
+                duplicates=duplicates,
+            )
+
+    def clear_state(self, offer_id: int) -> bool:
+        session = self._require()
+        row = session.get(OfferRow, offer_id)
+        if row is None:
+            return False
+        member_ids = list(
+            session.scalars(select(OfferRow.id).where(OfferRow.group_key == row.group_key))
+        )
+        states = session.scalars(
+            select(UserOfferStateRow).where(UserOfferStateRow.offer_id.in_(member_ids))
+        )
+        for state in states:
+            session.delete(state)
+        return True
+
+    def sync_runs(self, page: int, page_size: int) -> Page[SyncRun]:
+        with self._read() as session:
+            total = session.scalar(select(func.count()).select_from(SyncRunRow)) or 0
+            rows = session.scalars(
+                select(SyncRunRow)
+                .order_by(SyncRunRow.id.desc())
+                .offset((page - 1) * page_size)
+                .limit(page_size)
+            )
+            return Page(
+                items=tuple(_run(row) for row in rows),
+                total=total,
+                page=page,
+                page_size=page_size,
+            )
+
+    def sync_run(self, run_id: int) -> SyncRun | None:
+        with self._read() as session:
+            row = session.get(SyncRunRow, run_id)
+            if row is None:
+                return None
+            return _run(row)
 
     def rekey(self) -> int:
         session = self._require()

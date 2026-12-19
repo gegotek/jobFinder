@@ -1,5 +1,24 @@
-from app.application.ports import Clock, OfferRepository
-from app.domain.scoring import score
+from datetime import datetime
+
+from app.application.ports import Clock, OfferRepository, StoredProfile
+from app.domain.scoring import SCORING_VERSION, score
+
+
+def rescore(repository: OfferRepository, profile: StoredProfile, now: datetime) -> int:
+    offers = repository.stored_offers()
+    scored = [(item.id, score(item.offer, profile.profile)) for item in offers]
+    repository.save_scores(profile.id, scored, now)
+    return len(scored)
+
+
+def refresh_outdated_scores(repository: OfferRepository, clock: Clock) -> int:
+    stored = repository.active_profile()
+    if stored is None:
+        return 0
+    if not repository.has_outdated_scores(stored.id, SCORING_VERSION):
+        return 0
+    with repository.transaction():
+        return rescore(repository, stored, clock.now())
 
 
 class RescoreAll:
@@ -11,11 +30,8 @@ class RescoreAll:
         stored = self._repository.active_profile()
         if stored is None:
             return 0
-        offers = self._repository.stored_offers()
-        scored = [(item.id, score(item.offer, stored.profile)) for item in offers]
         with self._repository.transaction():
-            self._repository.save_scores(stored.id, scored, self._clock.now())
-        return len(scored)
+            return rescore(self._repository, stored, self._clock.now())
 
 
 class RekeyAll:

@@ -152,11 +152,14 @@ class ImportFileModel(BaseModel):
 
 
 def resolve_import_file(import_dir: Path, file_name: str) -> Path:
-    path = Path(file_name)
-    root = import_dir.resolve()
-    if path.is_absolute() or ".." in path.parts:
-        raise ImportPathError(file_name)
-    resolved = (import_dir / path).resolve()
+    try:
+        path = Path(file_name)
+        root = import_dir.resolve()
+        if path.is_absolute() or ".." in path.parts:
+            raise ImportPathError(file_name)
+        resolved = (import_dir / path).resolve()
+    except ValueError as error:
+        raise ImportPathError(file_name) from error
     if not resolved.is_relative_to(root):
         raise ImportPathError(file_name)
     return resolved

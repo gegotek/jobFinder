@@ -10,7 +10,7 @@ Personal web app for finding and ranking IT job offers, starting with Just Join 
 docker compose up --build
 ```
 
-The API is at <http://127.0.0.1:8000/api/v1/health>. The UI is at <http://127.0.0.1:5173> and calls that endpoint through the Vite proxy. Published ports are bound to `127.0.0.1` only. The SQLite file will live on the `jobfinder-data` volume (`/data/jobfinder.db` in the backend container).
+The API is at <http://127.0.0.1:8000/api/v1/health>. Interactive docs are at <http://127.0.0.1:8000/docs>. The UI is at <http://127.0.0.1:5173> and calls the API through the Vite proxy. Published ports are bound to `127.0.0.1` only. The SQLite file will live on the `jobfinder-data` volume (`/data/jobfinder.db` in the backend container). The API migrates the database and refreshes outdated scores at startup, so a CLI run is not required first.
 
 To override settings, copy `.env.example` to `.env` in the repository root. The file is optional. Compose passes its settings to the backend, except the database, import and sample paths, which are fixed inside the container. Without Docker, from `backend/`:
 
@@ -19,6 +19,13 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 From `frontend/`: `npm run dev`. It proxies `/api` to `http://127.0.0.1:8000`.
+
+Regenerate the committed OpenAPI contract and the frontend types after an API change:
+
+```bash
+cd backend && uv run python -c "import json; from app.main import create_app; print(json.dumps(create_app().openapi(), indent=2, ensure_ascii=False))" > openapi.json
+cd ../frontend && npm run generate:api
+```
 
 ## CLI
 

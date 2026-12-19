@@ -4,7 +4,7 @@ The order of work and the current milestone. Read before starting any task.
 
 Each milestone is a vertical slice that ends green: tests pass, linters pass, docs updated, PR reviewed by the second agent and merged by the user. Work inside a milestone is test-first.
 
-**Current milestone: M2**. M0, spike S1 and M1 are done.
+**Current milestone: M3**. M0, spike S1, M1 and M2 are done.
 
 The docs are frozen after the second design review (2026-12-11): further changes come from S1 findings and from code and tests, not from more review rounds.
 
