@@ -60,7 +60,7 @@ class Profile:
 
 ## Database (SQLite, SQLAlchemy 2.0, Alembic)
 
-Why SQLite: [ADR-0002](adr/0002-sqlite-sqlalchemy.md).
+Why SQLite: [ADR-0002](adr/0002-sqlite-sqlalchemy.md). Datetime columns are stored in UTC with microseconds. The application writes only timezone-aware values and reads them back as UTC.
 
 ```mermaid
 erDiagram
@@ -87,10 +87,12 @@ One row per offer per source.
 | `locations` | JSON | `["warszawa", "krakow"]` |
 | `skills` | JSON | `[{"name": "c++", "level": "required"}]` |
 | `salaries` | JSON | full list incl. original currency, period, gross flag, `rate_to_pln` |
-| `salary_b2b_max`, `salary_emp_max` | INTEGER NULL | PLN / month, copied from `salaries` for plain-SQL filtering and sorting |
+| `salary_b2b_max`, `salary_emp_max` | INTEGER NULL | PLN / month for filtering and sorting: the maximum, or the minimum when the entry has no maximum |
 | `description` | TEXT NULL | |
-| `published_at`, `first_seen_at`, `last_seen_at` | DATETIME | UTC |
-| `is_active` | BOOLEAN | cleared by a snapshot sync that no longer returns the offer |
+| `published_at` | DATETIME NULL | UTC |
+| `source_expires_at` | DATETIME NULL | expiry published by the source; input of `expires_at`, see [07 §3](07-domain-rules.md#3-live-offers) |
+| `first_seen_at`, `last_seen_at` | DATETIME NOT NULL | UTC |
+| `is_active` | BOOLEAN NOT NULL | cleared by a snapshot sync that no longer returns the offer |
 | `expires_at` | DATETIME NULL | effective expiry, computed as in [07 §3](07-domain-rules.md#3-live-offers) |
 | `match_key`, `group_key` | TEXT NOT NULL | deduplication keys |
 | `raw` | JSON NOT NULL | for re-normalization without re-fetching |
@@ -136,7 +138,7 @@ Indexes: `match_key`, `group_key`, `published_at`.
 | `started_at`, `finished_at` | DATETIME | |
 | `status` | TEXT | `running`, `succeeded`, `failed` |
 | `fetched`, `created`, `updated`, `unchanged`, `deactivated` | INTEGER | |
-| `errors` | JSON | `[{"external_id": "...", "error": "..."}]` |
+| `errors` | JSON | `[{"source": "...", "external_id": "...", "error": "..."}]`; source and external id are null when the record had neither |
 
 ### `offer_analyses` (M7, optional)
 

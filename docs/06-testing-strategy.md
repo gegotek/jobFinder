@@ -27,7 +27,7 @@ How the code is tested and which cases must exist. Read before writing tests or 
 
 | Port | Fake |
 |---|---|
-| `JobProvider` | `FakeProvider(raw_offers, snapshot=…)`; the `mock` provider itself is production code over the sample file |
+| `JobProvider` | `FakeProvider(offers, snapshot=…)`; `fetch()` returns the snapshot flag with the raw records. The `mock` provider itself is production code over the sample file |
 | `OfferRepository` | none: the real repository on in-memory SQLite is fast enough, and a hand-written fake would duplicate every search filter in Python |
 | `Clock` | `FixedClock(datetime)` with `advance()` |
 | `OfferAnalyzer` | `FakeAnalyzer(result)`; production default is `NullAnalyzer` |
@@ -44,7 +44,7 @@ Integration cases that must exist by the end of M3:
 - Partial provider: a later import with different offers deactivates nothing; an offer unseen for `JOBFINDER_OFFER_TTL_DAYS` stops being live (driven by `FixedClock.advance()`).
 - One file holding two sources: offers are stored under their own sources; the sync run lists both.
 - An offer changes its title, so its `match_key` changes: the old key is regrouped too, and an unknown-seniority offer left under it no longer inherits the moved offer's seniority.
-- One malformed record: run `succeeded`, error recorded, other records stored.
+- One malformed record: run `failed`, nothing stored, every error listed. After the file is fixed, the import succeeds.
 
 **Search and groups**
 - Group score is the highest score among passing live rows; sorting by score uses it. A live row scoring 40 and a dead row scoring 90 give the group 40, represented by the live row.

@@ -161,7 +161,7 @@ Request `{ "provider": "json", "options": { "file": "jjit-2026-12-13.json" } }`,
   "errors": [], "started_at": "...", "finished_at": "..." }
 ```
 
-`400` for an unknown provider or invalid options. A malformed file yields `succeeded` with per-record `errors`, or `failed` when the file as a whole is unreadable.
+`400` for an unknown provider or invalid options. Any invalid record fails the run and changes nothing. An unreadable file also yields `failed`.
 
 ### `GET /sync-runs`
 

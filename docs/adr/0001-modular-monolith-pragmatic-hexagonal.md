@@ -12,7 +12,7 @@ JobFinder is a single-user, local app built by one developer with AI agents. It 
 - One backend process (FastAPI) and one SPA, in one repository.
 - Layers `domain` → `application` → `infrastructure` / `api`, dependencies pointing inward.
 - Ports (`typing.Protocol`) only for I/O and real variation: `JobProvider`, `OfferRepository`, `Clock`, `OfferAnalyzer`.
-- No DI framework, CQRS, event bus or plugin system; wiring by hand in `main.py`.
+- No DI framework, CQRS, event bus or plugin system; wiring by hand in `composition.py`, which `main.py` and `cli.py` call.
 - `import-linter` enforces the dependency rule in CI.
 
 ## Consequences

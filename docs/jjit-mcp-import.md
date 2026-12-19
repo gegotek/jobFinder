@@ -8,7 +8,7 @@ Why this route: see [ADR-0004](adr/0004-data-source-policy.md). The official JJI
 2. Start a new chat and paste the prompt below, adjusting the search criteria.
 3. Save the JSON Claude returns, using the **Copy** button or a file download rather than selecting text, as `data/imports/jjit-YYYY-MM-DD.json` (`data/imports/` is git-ignored).
 4. Import it: `jobfinder sync --provider json --file jjit-YYYY-MM-DD.json`, or use the Sync page in the dashboard.
-5. Check the sync run: per-record errors point at fields Claude filled incorrectly.
+5. Check the sync run. Status `failed` means nothing was stored; the errors name the records to fix before importing again.
 
 Repeat whenever you want fresh offers. Re-imports update existing offers. An assisted search is a partial import, so offers missing from it are not deactivated; they stop being live on their published expiry date, or after `JOBFINDER_OFFER_TTL_DAYS` without appearing in any import ([07 §3](07-domain-rules.md#3-live-offers)).
 

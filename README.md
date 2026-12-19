@@ -20,6 +20,19 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 From `frontend/`: `npm run dev`. It proxies `/api` to `http://127.0.0.1:8000`.
 
+## CLI
+
+From `backend/`, after `uv sync`:
+
+```bash
+uv run jobfinder sync --provider mock
+uv run jobfinder sync --provider json --file jobs.json
+uv run jobfinder rescore
+uv run jobfinder rekey
+```
+
+`sync` reads the sample file or one JSON file from the import directory, saves offers, groups them and scores them. The second `mock` sync reports `created=0`. `rescore` recomputes scores after a profile change. `rekey` recomputes deduplication keys. Exit code 0 means the run succeeded, 1 means it failed, 2 means the arguments were rejected. A path that escapes the import directory, including through a symlink, is rejected before a run starts.
+
 ## Documentation
 
 Suggested reading order:

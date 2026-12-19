@@ -4,7 +4,7 @@ The order of work and the current milestone. Read before starting any task.
 
 Each milestone is a vertical slice that ends green: tests pass, linters pass, docs updated, PR reviewed by the second agent and merged by the user. Work inside a milestone is test-first.
 
-**Current milestone: M1**. M0 and spike S1 are done.
+**Current milestone: M2**. M0, spike S1 and M1 are done.
 
 The docs are frozen after the second design review (2026-12-11): further changes come from S1 findings and from code and tests, not from more review rounds.
 
@@ -37,16 +37,17 @@ Find out what the official JJIT connector actually returns before the domain mod
 
 - SQLAlchemy models + first Alembic migration.
 - `SqlAlchemyOfferRepository`, tested on in-memory SQLite (no separate in-memory fake).
-- `mock` provider (snapshot, reads `JOBFINDER_SAMPLE_FILE`), `json` provider (reads from `JOBFINDER_IMPORT_DIR`, validates against [import-schema.json](import-schema.json), snapshot only if the file says so).
+- `mock` provider (snapshot, reads `JOBFINDER_SAMPLE_FILE`), `json` provider (reads from `JOBFINDER_IMPORT_DIR`, validates with Pydantic models kept in step with [import-schema.json](import-schema.json) by a contract test, snapshot only if the file says so). See [ADR-0009](adr/0009-import-validation.md).
 - `SyncOffers` use case: upsert, regrouping, deactivation for snapshot providers, TTL expiry for partial ones, per-record errors, `SyncRun`.
-- CLI: `jobfinder sync --provider mock`, `jobfinder sync --provider json --file <name>`, `jobfinder rescore`, `jobfinder rekey`.
+- Default profile seeded on the first sync. It is not replaced when one is already stored.
+- CLI: `jobfinder sync --provider mock`, `jobfinder sync --provider json --file <name>`, `jobfinder rescore`, `jobfinder rekey`. The CLI applies migrations on startup.
 
 **Done when** running `jobfinder sync --provider mock` twice gives identical offer counts and the second run reports 0 created.
 
 ## M3 — REST API
 
 - All endpoints from [04-api-contract.md](04-api-contract.md), problem+json errors, committed `openapi.json` + drift test.
-- Default profile seeded on first start.
+- `OfferRepository.search`, `get` and `set_state`. The default profile already exists from the first sync.
 
 **Done when** every endpoint has request/response tests against a migrated in-memory database.
 

@@ -49,6 +49,7 @@ Invariants (property-tested): `match_key` ignores case, diacritics, whitespace, 
 ## 3. Live offers
 
 - **Snapshot sources** (each sync returns the full current state): an offer missing from a later sync of its source gets `is_active = false`.
+- **Whole file**: every record is checked before anything is written. One invalid record, including a repeated `(source, external_id)` or a record without a source and id, fails the run, lists every error, and leaves the stored offers unchanged. A title or company that is only spaces, or an amount above 1 000 000 000, is invalid even though the import schema allows it.
 - **Partial sources** (e.g. one assisted JJIT search): nothing is deactivated; an offer stops being live `JOBFINDER_OFFER_TTL_DAYS` (default 30) after `last_seen_at`.
 - **Expiry**: each sync sets `expires_at` to the earlier of the expiry date published by the source (if any) and, for partial sources, the TTL date above. Empty when neither applies.
 - An offer is **live** when `is_active` and (`expires_at` is empty or later than now). `now` comes from the `Clock` port.
