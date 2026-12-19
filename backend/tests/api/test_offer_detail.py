@@ -134,6 +134,21 @@ def test_unknown_id_is_404_for_get_put_and_delete(api) -> None:
         assert response.headers["content-type"].startswith("application/problem+json")
 
 
+def test_lone_surrogate_note_is_422(api) -> None:
+    _sync_sample(api)
+    offer_id = _offer_id(api, "sample-003")
+
+    response = api.client.put(
+        f"/api/v1/offers/{offer_id}/state",
+        content=b'{"status":"saved","note":"\\ud800"}',
+        headers={"content-type": "application/json"},
+    )
+
+    assert response.status_code == 422
+    assert response.headers["content-type"].startswith("application/problem+json")
+    response.content.decode("utf-8")
+
+
 def test_invalid_state_and_oversized_id_are_422(api) -> None:
     _sync_sample(api)
     offer_id = _offer_id(api, "sample-003")

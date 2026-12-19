@@ -172,6 +172,18 @@ def test_the_most_recent_state_wins_and_equal_time_prefers_the_higher_id(reposit
     assert tied.items[0].status is expected
 
 
+def test_empty_statuses_keep_the_default_and_hide_hidden_groups(repository) -> None:
+    visible = make_offer(external_id="visible", title="Visible Role", company="One")
+    hidden = make_offer(external_id="hidden", title="Hidden Role", company="Two")
+    _sync(repository, visible, hidden)
+    with repository.transaction():
+        repository.set_state(_id(repository, "hidden"), OfferStatus.HIDDEN, None, NOW)
+
+    page = _search(repository, statuses=())
+
+    assert {item.offer.external_id for item in page.items} == {"visible"}
+
+
 def test_hidden_groups_are_absent_by_default_and_none_means_no_state(repository) -> None:
     visible = make_offer(external_id="visible", title="Visible Role", company="One")
     hidden = make_offer(external_id="hidden", title="Hidden Role", company="Two")

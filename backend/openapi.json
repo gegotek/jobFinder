@@ -121,6 +121,10 @@
             "schema": {
               "anyOf": [
                 {
+                  "enum": [
+                    "b2b",
+                    "employment"
+                  ],
                   "type": "string"
                 },
                 {
@@ -227,9 +231,8 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "default": "-score",
-              "title": "Sort"
+              "$ref": "#/components/schemas/OfferSort",
+              "default": "-score"
             }
           },
           {
@@ -318,6 +321,7 @@
             "schema": {
               "type": "integer",
               "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
               "title": "Id"
             }
           }
@@ -418,6 +422,7 @@
             "schema": {
               "type": "integer",
               "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
               "title": "Id"
             }
           }
@@ -526,6 +531,7 @@
             "schema": {
               "type": "integer",
               "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
               "title": "Id"
             }
           }
@@ -932,6 +938,7 @@
             "schema": {
               "type": "integer",
               "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
               "title": "Id"
             }
           }
@@ -1023,6 +1030,16 @@
   },
   "components": {
     "schemas": {
+      "ContractType": {
+        "type": "string",
+        "enum": [
+          "b2b",
+          "employment",
+          "mandate",
+          "other"
+        ],
+        "title": "ContractType"
+      },
       "CriterionOut": {
         "properties": {
           "criterion": {
@@ -1110,12 +1127,10 @@
             "title": "Source"
           },
           "seniority": {
-            "type": "string",
-            "title": "Seniority"
+            "$ref": "#/components/schemas/Seniority"
           },
           "work_mode": {
-            "type": "string",
-            "title": "Work Mode"
+            "$ref": "#/components/schemas/WorkMode"
           },
           "locations": {
             "items": {
@@ -1141,7 +1156,8 @@
           "published_at": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "format": "date-time"
               },
               {
                 "type": "null"
@@ -1155,13 +1171,12 @@
           "status": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/OfferStatus"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Status"
+            ]
           },
           "group_key": {
             "type": "string",
@@ -1195,10 +1210,12 @@
           },
           "first_seen_at": {
             "type": "string",
+            "format": "date-time",
             "title": "First Seen At"
           },
           "last_seen_at": {
             "type": "string",
+            "format": "date-time",
             "title": "Last Seen At"
           },
           "note": {
@@ -1262,12 +1279,10 @@
             "title": "Source"
           },
           "seniority": {
-            "type": "string",
-            "title": "Seniority"
+            "$ref": "#/components/schemas/Seniority"
           },
           "work_mode": {
-            "type": "string",
-            "title": "Work Mode"
+            "$ref": "#/components/schemas/WorkMode"
           },
           "locations": {
             "items": {
@@ -1293,7 +1308,8 @@
           "published_at": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "format": "date-time"
               },
               {
                 "type": "null"
@@ -1308,13 +1324,12 @@
           "status": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/OfferStatus"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Status"
+            ]
           },
           "group_key": {
             "type": "string",
@@ -1395,6 +1410,18 @@
           "page_size"
         ],
         "title": "OfferList"
+      },
+      "OfferSort": {
+        "type": "string",
+        "enum": [
+          "score",
+          "-score",
+          "published_at",
+          "-published_at",
+          "salary",
+          "-salary"
+        ],
+        "title": "OfferSort"
       },
       "OfferStatus": {
         "type": "string",
@@ -1590,11 +1617,19 @@
         ],
         "title": "RecordErrorOut"
       },
+      "RunStatus": {
+        "type": "string",
+        "enum": [
+          "running",
+          "succeeded",
+          "failed"
+        ],
+        "title": "RunStatus"
+      },
       "SalaryOut": {
         "properties": {
           "contract": {
-            "type": "string",
-            "title": "Contract"
+            "$ref": "#/components/schemas/ContractType"
           },
           "min_pln_month": {
             "anyOf": [
@@ -1666,6 +1701,14 @@
         ],
         "title": "Seniority"
       },
+      "SkillLevel": {
+        "type": "string",
+        "enum": [
+          "required",
+          "nice_to_have"
+        ],
+        "title": "SkillLevel"
+      },
       "SkillOut": {
         "properties": {
           "name": {
@@ -1673,8 +1716,7 @@
             "title": "Name"
           },
           "level": {
-            "type": "string",
-            "title": "Level"
+            "$ref": "#/components/schemas/SkillLevel"
           }
         },
         "type": "object",
@@ -1711,8 +1753,7 @@
       "StateOut": {
         "properties": {
           "status": {
-            "type": "string",
-            "title": "Status"
+            "$ref": "#/components/schemas/OfferStatus"
           },
           "note": {
             "anyOf": [
@@ -1803,8 +1844,7 @@
             "title": "Sources"
           },
           "status": {
-            "type": "string",
-            "title": "Status"
+            "$ref": "#/components/schemas/RunStatus"
           },
           "fetched": {
             "type": "integer",
@@ -1835,12 +1875,14 @@
           },
           "started_at": {
             "type": "string",
+            "format": "date-time",
             "title": "Started At"
           },
           "finished_at": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "format": "date-time"
               },
               {
                 "type": "null"
@@ -1899,6 +1941,16 @@
           "location"
         ],
         "title": "WeightsBody"
+      },
+      "WorkMode": {
+        "type": "string",
+        "enum": [
+          "remote",
+          "hybrid",
+          "onsite",
+          "unknown"
+        ],
+        "title": "WorkMode"
       }
     }
   }

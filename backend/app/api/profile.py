@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.api.dependencies import Services, get_repository, get_services
 from app.api.problems import problem_responses
+from app.api.types import Utf8Str
 from app.application.ports import OfferRepository
 from app.application.profile import GetProfile
 from app.domain.offer import ContractType, Seniority
@@ -26,17 +27,17 @@ class WeightsBody(BaseModel):
 class ProfileBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    required_skills: list[str]
-    nice_skills: list[str]
-    avoid_skills: list[str]
-    target_roles: list[str]
+    required_skills: list[Utf8Str]
+    nice_skills: list[Utf8Str]
+    avoid_skills: list[Utf8Str]
+    target_roles: list[Utf8Str]
     seniority: list[Seniority]
     min_salary_pln_month: Annotated[int | None, Field(ge=0)]
     preferred_contract: Literal["b2b", "employment"]
     remote_ok: bool
-    locations: list[str]
-    excluded_companies: list[str]
-    excluded_keywords: list[str]
+    locations: list[Utf8Str]
+    excluded_companies: list[Utf8Str]
+    excluded_keywords: list[Utf8Str]
     weights: WeightsBody
 
     @model_validator(mode="after")

@@ -160,8 +160,8 @@ def resolve_import_file(import_dir: Path, file_name: str) -> Path:
         resolved = (import_dir / path).resolve()
     except ValueError as error:
         raise ImportPathError(file_name) from error
-    if not resolved.is_relative_to(root):
-        raise ImportPathError(file_name)
+    if not resolved.is_relative_to(root) or resolved == root:
+        raise ImportPathError(file_name or "file name is required")
     return resolved
 
 
@@ -210,11 +210,15 @@ def _fetch(path: Path, force_snapshot: bool | None) -> FetchedBatch:
 
 
 def _read_json(path: Path) -> Any:
-    if not path.is_file():
-        raise ImportFileError(f"import file not found: {path.name}")
     try:
+        if not path.is_file():
+            raise ImportFileError(f"import file not found: {path.name}")
         return json.loads(path.read_text(encoding="utf-8-sig"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+    except ImportFileError:
+        raise
+    except OSError as error:
+        raise ImportFileError("import file is unreadable") from error
+    except (UnicodeError, json.JSONDecodeError) as error:
         raise ImportFileError("import file is not valid JSON") from error
 
 

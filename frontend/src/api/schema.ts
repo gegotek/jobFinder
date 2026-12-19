@@ -163,6 +163,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * ContractType
+         * @enum {string}
+         */
+        ContractType: "b2b" | "employment" | "mandate" | "other";
         /** CriterionOut */
         CriterionOut: {
             /** Criterion */
@@ -200,10 +205,8 @@ export interface components {
             url: string;
             /** Source */
             source: string;
-            /** Seniority */
-            seniority: string;
-            /** Work Mode */
-            work_mode: string;
+            seniority: components["schemas"]["Seniority"];
+            work_mode: components["schemas"]["WorkMode"];
             /** Locations */
             locations: string[];
             /** Skills */
@@ -213,8 +216,7 @@ export interface components {
             /** Published At */
             published_at: string | null;
             score: components["schemas"]["ScoreOut"];
-            /** Status */
-            status: string | null;
+            status: components["schemas"]["OfferStatus"] | null;
             /** Group Key */
             group_key: string;
             /** Duplicate Count */
@@ -225,9 +227,15 @@ export interface components {
             duplicates: components["schemas"]["DuplicateOut"][];
             /** Description */
             description: string | null;
-            /** First Seen At */
+            /**
+             * First Seen At
+             * Format: date-time
+             */
             first_seen_at: string;
-            /** Last Seen At */
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
             last_seen_at: string;
             /** Note */
             note: string | null;
@@ -244,10 +252,8 @@ export interface components {
             url: string;
             /** Source */
             source: string;
-            /** Seniority */
-            seniority: string;
-            /** Work Mode */
-            work_mode: string;
+            seniority: components["schemas"]["Seniority"];
+            work_mode: components["schemas"]["WorkMode"];
             /** Locations */
             locations: string[];
             /** Skills */
@@ -258,8 +264,7 @@ export interface components {
             published_at: string | null;
             /** Score */
             score: number;
-            /** Status */
-            status: string | null;
+            status: components["schemas"]["OfferStatus"] | null;
             /** Group Key */
             group_key: string;
             /** Duplicate Count */
@@ -280,6 +285,11 @@ export interface components {
             /** Page Size */
             page_size: number;
         };
+        /**
+         * OfferSort
+         * @enum {string}
+         */
+        OfferSort: "score" | "-score" | "published_at" | "-published_at" | "salary" | "-salary";
         /**
          * OfferStatus
          * @enum {string}
@@ -338,10 +348,14 @@ export interface components {
             /** Error */
             error: string;
         };
+        /**
+         * RunStatus
+         * @enum {string}
+         */
+        RunStatus: "running" | "succeeded" | "failed";
         /** SalaryOut */
         SalaryOut: {
-            /** Contract */
-            contract: string;
+            contract: components["schemas"]["ContractType"];
             /** Min Pln Month */
             min_pln_month: number | null;
             /** Max Pln Month */
@@ -361,12 +375,16 @@ export interface components {
          * @enum {string}
          */
         Seniority: "intern" | "junior" | "mid" | "senior" | "lead" | "principal" | "unknown";
+        /**
+         * SkillLevel
+         * @enum {string}
+         */
+        SkillLevel: "required" | "nice_to_have";
         /** SkillOut */
         SkillOut: {
             /** Name */
             name: string;
-            /** Level */
-            level: string;
+            level: components["schemas"]["SkillLevel"];
         };
         /** StateBody */
         StateBody: {
@@ -376,8 +394,7 @@ export interface components {
         };
         /** StateOut */
         StateOut: {
-            /** Status */
-            status: string;
+            status: components["schemas"]["OfferStatus"];
             /** Note */
             note: string | null;
         };
@@ -409,8 +426,7 @@ export interface components {
             provider: string;
             /** Sources */
             sources: string[];
-            /** Status */
-            status: string;
+            status: components["schemas"]["RunStatus"];
             /** Fetched */
             fetched: number;
             /** Created */
@@ -423,7 +439,10 @@ export interface components {
             deactivated: number;
             /** Errors */
             errors: components["schemas"]["RecordErrorOut"][];
-            /** Started At */
+            /**
+             * Started At
+             * Format: date-time
+             */
             started_at: string;
             /** Finished At */
             finished_at: string | null;
@@ -441,6 +460,11 @@ export interface components {
             /** Location */
             location: number;
         };
+        /**
+         * WorkMode
+         * @enum {string}
+         */
+        WorkMode: "remote" | "hybrid" | "onsite" | "unknown";
     };
     responses: never;
     parameters: never;
@@ -481,7 +505,7 @@ export interface operations {
                 /** @description Comma-separated work modes */
                 work_mode?: string | null;
                 location?: string | null;
-                contract?: string | null;
+                contract?: ("b2b" | "employment") | null;
                 salary_min?: number | null;
                 /** @description Comma-separated sources */
                 source?: string | null;
@@ -490,7 +514,7 @@ export interface operations {
                 status?: string | null;
                 include_inactive?: boolean;
                 include_duplicates?: boolean;
-                sort?: string;
+                sort?: components["schemas"]["OfferSort"];
                 page?: number;
                 page_size?: number;
             };

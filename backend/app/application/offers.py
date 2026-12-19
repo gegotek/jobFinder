@@ -29,7 +29,11 @@ class SearchOffers:
             salary_min=query.salary_min,
             sources=tuple(source for source in query.sources if source.strip()),
             min_score=query.min_score,
-            statuses=DEFAULT_STATUSES if query.statuses is None else frozenset(query.statuses),
+            statuses=(
+                DEFAULT_STATUSES
+                if query.statuses is None or query.statuses == ()
+                else frozenset(query.statuses)
+            ),
             include_inactive=query.include_inactive,
             sort=query.sort,
             page=query.page,

@@ -92,6 +92,25 @@ def test_search_contract_follows_the_new_preferred_contract(api) -> None:
     assert "sample-008" in ids
 
 
+def test_lone_surrogate_profile_skill_is_422(api) -> None:
+    response = api.client.put(
+        "/api/v1/profile",
+        content=(
+            b'{"required_skills":["\\ud800"],"nice_skills":[],"avoid_skills":[],'
+            b'"target_roles":[],"seniority":["senior"],"min_salary_pln_month":25000,'
+            b'"preferred_contract":"b2b","remote_ok":true,"locations":[],'
+            b'"excluded_companies":[],"excluded_keywords":[],'
+            b'"weights":{"technology":35,"role_seniority":25,"salary":20,'
+            b'"work_mode":15,"location":5}}'
+        ),
+        headers={"content-type": "application/json"},
+    )
+
+    assert response.status_code == 422
+    response.content.decode("utf-8")
+    assert api.repository.active_profile() is None
+
+
 def test_invalid_profile_bodies_are_422_and_store_nothing(api) -> None:
     cases = [
         {**PROFILE, "weights": {**PROFILE["weights"], "location": 4}},

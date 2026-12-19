@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -30,7 +31,12 @@ def install_problem_handlers(app: FastAPI) -> None:
     async def http_exception_handler(
         _request: Request, exc: StarletteHTTPException
     ) -> JSONResponse:
-        return _problem(exc.status_code, _title(exc.status_code), str(exc.detail))
+        return _problem(
+            exc.status_code,
+            _title(exc.status_code),
+            str(exc.detail),
+            headers=exc.headers,
+        )
 
     @app.exception_handler(RequestValidationError)
     async def validation_handler(_request: Request, exc: RequestValidationError) -> JSONResponse:
@@ -46,12 +52,18 @@ def install_problem_handlers(app: FastAPI) -> None:
         return _problem(500, "Internal Server Error", "Internal server error")
 
 
-def _problem(status: int, title: str, detail: str) -> JSONResponse:
+def _problem(
+    status: int,
+    title: str,
+    detail: str,
+    headers: Mapping[str, str] | None = None,
+) -> JSONResponse:
     body = Problem(title=title, status=status, detail=detail)
     return JSONResponse(
         status_code=status,
         content=body.model_dump(),
         media_type="application/problem+json",
+        headers=headers,
     )
 
 

@@ -84,7 +84,18 @@ def test_each_query_parameter_reaches_the_search(api) -> None:
     inactive = api.client.get("/api/v1/offers?include_inactive=true").json()
     assert inactive["total"] == 13
     salary_sorted = api.client.get("/api/v1/offers?sort=salary").json()["items"]
-    assert salary_sorted[-1]["salaries"] == [] or salary_sorted[0]["id"] != salary_sorted[-1]["id"]
+    salary_ids = [_external_for(api, item["id"]) for item in salary_sorted]
+    assert salary_ids[-1] in {"sample-005", "sample-010", "sample-012"}
+    assert salary_ids.index("sample-009") < salary_ids.index("sample-001")
+    employment = api.client.get(
+        "/api/v1/offers", params={"salary_min": 30000, "contract": "employment"}
+    ).json()
+    employment_ids = {_external_for(api, item["id"]) for item in employment["items"]}
+    assert "sample-001" not in employment_ids
+    assert "sample-008" in employment_ids
+    blank_contract = api.client.get("/api/v1/offers", params={"contract": ""})
+    assert blank_contract.status_code == 200
+    assert blank_contract.json()["total"] == 12
     paged = api.client.get("/api/v1/offers?page=2&page_size=5").json()
     assert paged["page"] == 2
     assert paged["page_size"] == 5
@@ -133,6 +144,48 @@ def test_duplicates_are_null_unless_requested_and_count_stays(api) -> None:
             "url": "https://example.com/other-board/7781",
         }
     ]
+
+
+def test_blank_status_keeps_hidden_groups_off_the_default_list(api) -> None:
+    _sync_sample(api)
+    hidden_id = _offer_id(api, "sample-004")
+    with api.repository.transaction():
+        api.repository.set_state(hidden_id, OfferStatus.HIDDEN, None, api.clock.now())
+
+    default = api.client.get("/api/v1/offers").json()
+    blank = api.client.get("/api/v1/offers?status=").json()
+    commas = api.client.get("/api/v1/offers?status=,").json()
+
+    assert default["total"] == 11
+    assert hidden_id not in {item["id"] for item in default["items"]}
+    assert blank["total"] == 11
+    assert commas["total"] == 11
+    assert hidden_id not in {item["id"] for item in blank["items"]}
+    assert hidden_id not in {item["id"] for item in commas["items"]}
+
+
+def test_published_at_json_ends_with_z(api) -> None:
+    _sync_sample(api)
+    item = _item_by_external(api, "/api/v1/offers", "sample-001")
+    detail = api.client.get(f"/api/v1/offers/{item['id']}").json()
+
+    assert item["published_at"].endswith("Z")
+    assert detail["published_at"].endswith("Z")
+    assert detail["first_seen_at"].endswith("Z")
+    assert detail["last_seen_at"].endswith("Z")
+
+
+def test_ids_below_sqlite_range_are_422(api) -> None:
+    too_small = -(2**63) - 1
+    offer = api.client.get(f"/api/v1/offers/{too_small}")
+    run = api.client.get(f"/api/v1/sync-runs/{too_small}")
+    missing = api.client.get("/api/v1/offers/0")
+    negative = api.client.get("/api/v1/offers/-1")
+
+    assert offer.status_code == 422
+    assert run.status_code == 422
+    assert missing.status_code == 404
+    assert negative.status_code == 404
 
 
 def test_invalid_query_values_are_problem_json_422(api) -> None:

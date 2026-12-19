@@ -1,13 +1,13 @@
-from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Annotated, NoReturn
+from typing import Annotated, Literal, NoReturn
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.exceptions import RequestValidationError
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict
 
 from app.api.dependencies import Services, get_repository, get_services
 from app.api.problems import problem_responses
+from app.api.types import ApiDateTime, DbInt, Utf8Str
 from app.application.offers import SearchOffers
 from app.application.ports import (
     GroupView,
@@ -17,20 +17,30 @@ from app.application.ports import (
     OfferStatus,
     OfferView,
 )
-from app.domain.offer import ContractType, Seniority, WorkMode
+from app.domain.offer import ContractType, Seniority, SkillLevel, WorkMode
 
 router = APIRouter()
 
-DbInt = Annotated[int, Field(le=2**63 - 1)]
+
+def _blank_to_none(value: object) -> object:
+    if isinstance(value, str) and not value.strip():
+        return None
+    return value
+
+
+ContractParam = Annotated[
+    Literal["b2b", "employment"] | None,
+    BeforeValidator(_blank_to_none),
+]
 
 
 class SkillOut(BaseModel):
     name: str
-    level: str
+    level: SkillLevel
 
 
 class SalaryOut(BaseModel):
-    contract: str
+    contract: ContractType
     min_pln_month: int | None
     max_pln_month: int | None
 
@@ -47,14 +57,14 @@ class OfferItem(BaseModel):
     company: str
     url: str
     source: str
-    seniority: str
-    work_mode: str
+    seniority: Seniority
+    work_mode: WorkMode
     locations: list[str]
     skills: list[SkillOut]
     salaries: list[SalaryOut]
-    published_at: str | None
+    published_at: ApiDateTime | None
     score: int
-    status: str | None
+    status: OfferStatus | None
     group_key: str
     duplicate_count: int
     live: bool
@@ -87,21 +97,21 @@ class OfferDetail(BaseModel):
     company: str
     url: str
     source: str
-    seniority: str
-    work_mode: str
+    seniority: Seniority
+    work_mode: WorkMode
     locations: list[str]
     skills: list[SkillOut]
     salaries: list[SalaryOut]
-    published_at: str | None
+    published_at: ApiDateTime | None
     score: ScoreOut
-    status: str | None
+    status: OfferStatus | None
     group_key: str
     duplicate_count: int
     live: bool
     duplicates: list[DuplicateOut]
     description: str | None
-    first_seen_at: str
-    last_seen_at: str
+    first_seen_at: ApiDateTime
+    last_seen_at: ApiDateTime
     note: str | None
 
 
@@ -109,11 +119,11 @@ class StateBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     status: OfferStatus
-    note: str | None = None
+    note: Utf8Str | None = None
 
 
 class StateOut(BaseModel):
-    status: str
+    status: OfferStatus
     note: str | None
 
 
@@ -126,14 +136,14 @@ def list_offers(
     seniority: Annotated[str | None, Query(description="Comma-separated seniority values")] = None,
     work_mode: Annotated[str | None, Query(description="Comma-separated work modes")] = None,
     location: str | None = None,
-    contract: str | None = None,
+    contract: ContractParam = None,
     salary_min: Annotated[DbInt | None, Query(ge=0)] = None,
     source: Annotated[str | None, Query(description="Comma-separated sources")] = None,
     min_score: Annotated[int | None, Query(ge=0, le=100)] = None,
     status: Annotated[str | None, Query(description="Comma-separated statuses")] = None,
     include_inactive: bool = False,
     include_duplicates: bool = False,
-    sort: str = "-score",
+    sort: OfferSort = OfferSort.SCORE_DESC,
     page: Annotated[DbInt, Query(ge=1, le=1_000_000)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 25,
 ) -> OfferList:
@@ -143,13 +153,13 @@ def list_offers(
         seniority=_enums(seniority, Seniority, "seniority"),
         work_mode=_enums(work_mode, WorkMode, "work_mode"),
         location=location,
-        contract=_contract(contract),
+        contract=None if contract is None else ContractType(contract),
         salary_min=salary_min,
         sources=_csv(source),
         min_score=min_score,
         statuses=_statuses(status),
         include_inactive=include_inactive,
-        sort=_sort(sort),
+        sort=sort,
         page=page,
         page_size=page_size,
     )
@@ -187,7 +197,7 @@ def put_state(
         stored = repository.set_state(id, body.status, body.note, services.clock.now())
     if not stored:
         raise HTTPException(status_code=404, detail=f"No offer with id {id}")
-    return StateOut(status=body.status.value, note=body.note)
+    return StateOut(status=body.status, note=body.note)
 
 
 @router.delete("/offers/{id}/state", status_code=204, responses=problem_responses(404, 422))
@@ -220,19 +230,19 @@ def _detail(view: OfferView) -> OfferDetail:
         company=offer.company,
         url=offer.url,
         source=offer.source,
-        seniority=offer.seniority.value,
-        work_mode=offer.work_mode.value,
+        seniority=offer.seniority,
+        work_mode=offer.work_mode,
         locations=list(offer.locations),
-        skills=[SkillOut(name=skill.name, level=skill.level.value) for skill in offer.skills],
+        skills=[SkillOut(name=skill.name, level=skill.level) for skill in offer.skills],
         salaries=[
             SalaryOut(
-                contract=salary.contract.value,
+                contract=salary.contract,
                 min_pln_month=salary.min_pln_month,
                 max_pln_month=salary.max_pln_month,
             )
             for salary in offer.salaries
         ],
-        published_at=_instant(offer.published_at),
+        published_at=offer.published_at,
         score=ScoreOut(
             total=view.score.total,
             version=view.score.version,
@@ -246,7 +256,7 @@ def _detail(view: OfferView) -> OfferDetail:
                 for item in view.score.breakdown
             ],
         ),
-        status=None if view.status is None else view.status.value,
+        status=view.status,
         group_key=view.group_key,
         duplicate_count=len(view.duplicates),
         live=view.live,
@@ -254,8 +264,8 @@ def _detail(view: OfferView) -> OfferDetail:
             DuplicateOut(id=item.id, source=item.source, url=item.url) for item in view.duplicates
         ],
         description=offer.description,
-        first_seen_at=_instant(view.first_seen_at) or "",
-        last_seen_at=_instant(view.last_seen_at) or "",
+        first_seen_at=view.first_seen_at,
+        last_seen_at=view.last_seen_at,
         note=view.note,
     )
 
@@ -271,21 +281,21 @@ def _item(view: GroupView, include_duplicates: bool) -> OfferItem:
         company=offer.company,
         url=offer.url,
         source=offer.source,
-        seniority=offer.seniority.value,
-        work_mode=offer.work_mode.value,
+        seniority=offer.seniority,
+        work_mode=offer.work_mode,
         locations=list(offer.locations),
-        skills=[SkillOut(name=skill.name, level=skill.level.value) for skill in offer.skills],
+        skills=[SkillOut(name=skill.name, level=skill.level) for skill in offer.skills],
         salaries=[
             SalaryOut(
-                contract=salary.contract.value,
+                contract=salary.contract,
                 min_pln_month=salary.min_pln_month,
                 max_pln_month=salary.max_pln_month,
             )
             for salary in offer.salaries
         ],
-        published_at=_instant(offer.published_at),
+        published_at=offer.published_at,
         score=view.score,
-        status=None if view.status is None else view.status.value,
+        status=view.status,
         group_key=view.group_key,
         duplicate_count=len(view.duplicates),
         live=view.live,
@@ -324,28 +334,7 @@ def _statuses(value: str | None) -> tuple[OfferStatus | None, ...] | None:
     return tuple(parsed)
 
 
-def _contract(value: str | None) -> ContractType | None:
-    if value is None or not value.strip():
-        return None
-    if value not in {ContractType.B2B, ContractType.EMPLOYMENT}:
-        _invalid("contract", value)
-    return ContractType(value)
-
-
-def _sort(value: str) -> OfferSort:
-    try:
-        return OfferSort(value)
-    except ValueError:
-        _invalid("sort", value)
-
-
 def _invalid(field: str, value: str) -> NoReturn:
     raise RequestValidationError(
         [{"type": "value_error", "loc": ("query", field), "msg": f"invalid value {value}"}]
     )
-
-
-def _instant(value: datetime | None) -> str | None:
-    if value is None:
-        return None
-    return value.astimezone(UTC).isoformat().replace("+00:00", "Z")

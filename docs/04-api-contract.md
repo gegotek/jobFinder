@@ -7,7 +7,7 @@ Base path `/api/v1`, JSON, UTF-8. FastAPI generates `openapi.json`; the committe
 Errors use `application/problem+json` (RFC 9457):
 
 ```json
-{ "type": "about:blank", "title": "Offer not found", "status": 404, "detail": "No offer with id 42" }
+{ "type": "about:blank", "title": "Not Found", "status": 404, "detail": "No offer with id 42" }
 ```
 
 All API errors are problem+json, except the host check, which rejects the request earlier with plain text `400`.

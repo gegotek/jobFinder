@@ -330,22 +330,20 @@ class SqlAlchemyOfferRepository:
                 for member in members
                 if member.id != row.id
             )
-            score = (
-                Score(0, "1", ())
-                if score_row is None
-                else Score(
-                    total=score_row.score,
-                    version=score_row.scoring_version,
-                    breakdown=tuple(
-                        CriterionScore(
-                            criterion=str(item["criterion"]),
-                            points=float(item["points"]),
-                            max=int(item["max"]),
-                            reason=str(item["reason"]),
-                        )
-                        for item in score_row.breakdown
-                    ),
-                )
+            if score_row is None:
+                raise RuntimeError(f"offer {offer_id} has no score")
+            score = Score(
+                total=score_row.score,
+                version=score_row.scoring_version,
+                breakdown=tuple(
+                    CriterionScore(
+                        criterion=str(item["criterion"]),
+                        points=float(item["points"]),
+                        max=int(item["max"]),
+                        reason=str(item["reason"]),
+                    )
+                    for item in score_row.breakdown
+                ),
             )
             return OfferView(
                 id=row.id,

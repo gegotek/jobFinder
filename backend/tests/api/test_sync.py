@@ -79,6 +79,39 @@ def test_one_bad_record_fails_the_run_and_leaves_offers_unchanged(api) -> None:
     assert len(api.repository.stored_offers()) == 15
 
 
+def test_invalid_json_file_fails_the_run(api) -> None:
+    (api.import_dir / "bad.json").write_text("{", encoding="utf-8")
+
+    response = api.client.post(
+        "/api/v1/sync", json={"provider": "json", "options": {"file": "bad.json"}}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "failed"
+    assert api.repository.stored_offers() == ()
+
+
+def test_too_long_file_name_fails_the_run_without_the_server_path(api) -> None:
+    response = api.client.post(
+        "/api/v1/sync",
+        json={"provider": "json", "options": {"file": "a" * 300}},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "failed"
+    assert str(api.import_dir) not in str(body["errors"])
+
+
+def test_empty_file_name_is_400_with_no_run(api) -> None:
+    response = api.client.post("/api/v1/sync", json={"provider": "json", "options": {"file": ""}})
+
+    assert response.status_code == 400
+    assert response.headers["content-type"].startswith("application/problem+json")
+    assert response.json()["detail"]
+    assert api.client.get("/api/v1/sync-runs").json()["total"] == 0
+
+
 def test_missing_file_fails_the_run(api) -> None:
     response = api.client.post(
         "/api/v1/sync", json={"provider": "json", "options": {"file": "missing.json"}}

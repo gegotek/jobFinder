@@ -8,7 +8,7 @@ from app.domain.profile import DEFAULT_PROFILE, normalized_profile
 from app.infrastructure.database.engine import create_db_engine
 from app.infrastructure.database.migrate import upgrade_head
 from app.infrastructure.database.repository import SqlAlchemyOfferRepository
-from tests.builders import make_offer
+from tests.builders import make_offer, required
 from tests.fakes import NOW, FakeProvider, FixedClock
 from tests.rows import stored_scores
 
@@ -30,13 +30,17 @@ def test_get_profile_on_an_empty_database_returns_the_default_and_stores_none(re
 
 def test_update_profile_saves_normalizes_and_rescores(repository) -> None:
     SyncOffers(
-        FakeProvider((make_offer(raw={"id": "1"}),)),
+        FakeProvider((make_offer(skills=required("c++"), raw={"id": "1"}),)),
         repository,
         FixedClock(NOW),
         ttl_days=30,
     ).run()
-    before = stored_scores(repository)
-    changed = replace(normalized_profile(DEFAULT_PROFILE), required_skills=("cpp", "C++"))
+    before = stored_scores(repository)[1][0]
+    changed = replace(
+        normalized_profile(DEFAULT_PROFILE),
+        required_skills=("cpp", "C++"),
+        avoid_skills=("c++",),
+    )
 
     result = UpdateProfile(repository, FixedClock(NOW)).run(changed)
 
@@ -45,9 +49,9 @@ def test_update_profile_saves_normalizes_and_rescores(repository) -> None:
     assert result.profile.required_skills == ("c++",)
     assert stored.profile.required_skills == ("c++",)
     assert result.rescored == 1
-    assert stored_scores(repository)[1][0] == before[1][0] or result.profile.required_skills == (
-        "c++",
-    )
+    after = stored_scores(repository)[1][0]
+    assert after != before
+    assert after < before
 
 
 def test_failed_score_save_keeps_the_old_profile_and_scores(repository) -> None:

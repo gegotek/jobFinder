@@ -1,16 +1,16 @@
-from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.dependencies import Services, get_repository, get_services
-from app.api.offers import DbInt
 from app.api.problems import problem_responses
+from app.api.types import ApiDateTime, DbInt, Utf8Str
 from app.application.ports import (
     ImportPathError,
     OfferRepository,
     ProviderOptionsError,
+    RunStatus,
     SyncRun,
 )
 
@@ -26,8 +26,8 @@ class ProviderOut(BaseModel):
 class SyncRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    provider: str
-    options: dict[str, str] = Field(default_factory=dict)
+    provider: Utf8Str
+    options: dict[Utf8Str, Utf8Str] = Field(default_factory=dict)
 
 
 class RecordErrorOut(BaseModel):
@@ -40,15 +40,15 @@ class SyncRunOut(BaseModel):
     id: int
     provider: str
     sources: list[str]
-    status: str
+    status: RunStatus
     fetched: int
     created: int
     updated: int
     unchanged: int
     deactivated: int
     errors: list[RecordErrorOut]
-    started_at: str
-    finished_at: str | None
+    started_at: ApiDateTime
+    finished_at: ApiDateTime | None
 
 
 class SyncRunList(BaseModel):
@@ -111,7 +111,7 @@ def _run(run: SyncRun) -> SyncRunOut:
         id=run.id,
         provider=run.provider,
         sources=list(run.sources),
-        status=run.status.value,
+        status=run.status,
         fetched=run.fetched,
         created=run.created,
         updated=run.updated,
@@ -121,10 +121,6 @@ def _run(run: SyncRun) -> SyncRunOut:
             RecordErrorOut(source=item.source, external_id=item.external_id, error=item.error)
             for item in run.errors
         ],
-        started_at=_instant(run.started_at),
-        finished_at=None if run.finished_at is None else _instant(run.finished_at),
+        started_at=run.started_at,
+        finished_at=run.finished_at,
     )
-
-
-def _instant(value: datetime) -> str:
-    return value.astimezone(UTC).isoformat().replace("+00:00", "Z")

@@ -38,3 +38,27 @@ def test_openapi_paths_match_the_contract_and_omit_http_validation_error() -> No
 
     assert paths == CONTRACT
     assert "HTTPValidationError" not in generated.get("components", {}).get("schemas", {})
+    sort = next(
+        param
+        for param in generated["paths"]["/api/v1/offers"]["get"]["parameters"]
+        if param["name"] == "sort"
+    )
+    sort_schema = sort["schema"]
+    if "$ref" in sort_schema:
+        sort_schema = generated["components"]["schemas"][sort_schema["$ref"].rsplit("/", 1)[-1]]
+    assert set(sort_schema["enum"]) == {
+        "score",
+        "-score",
+        "published_at",
+        "-published_at",
+        "salary",
+        "-salary",
+    }
+    status = generated["components"]["schemas"]["OfferItem"]["properties"]["status"]
+    status_schema = status["anyOf"][0] if "anyOf" in status else status
+    if "$ref" in status_schema:
+        status_schema = generated["components"]["schemas"][status_schema["$ref"].rsplit("/", 1)[-1]]
+    assert set(status_schema["enum"]) == {"saved", "applied", "rejected", "hidden"}
+    published = generated["components"]["schemas"]["OfferItem"]["properties"]["published_at"]
+    published_schema = published["anyOf"][0] if "anyOf" in published else published
+    assert published_schema.get("format") == "date-time"

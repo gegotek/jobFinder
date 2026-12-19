@@ -23,6 +23,7 @@ def test_wrong_method_is_problem_json(api) -> None:
     assert response.status_code == 405
     assert response.headers["content-type"].startswith("application/problem+json")
     assert response.json()["status"] == 405
+    assert "GET" in response.headers.get("allow", "")
 
 
 def test_unhandled_error_is_problem_json_without_the_exception_text() -> None:
