@@ -56,6 +56,22 @@ def normalized_profile(profile: Profile) -> Profile:
     )
 
 
+DEFAULT_PROFILE = Profile(
+    required_skills=("c++", "python"),
+    nice_skills=("cmake", "linux", "docker"),
+    avoid_skills=("php",),
+    target_roles=("tech lead", "technical lead", "architect", "software engineer"),
+    seniority=(Seniority.SENIOR, Seniority.LEAD, Seniority.PRINCIPAL),
+    min_salary_pln_month=25000,
+    preferred_contract=ContractType.B2B,
+    remote_ok=True,
+    locations=("warszawa",),
+    excluded_companies=(),
+    excluded_keywords=("embedded automotive",),
+    weights=Weights(),
+)
+
+
 def _unique_names(names: tuple[str, ...]) -> tuple[str, ...]:
     seen: dict[str, None] = {}
     for name in names:

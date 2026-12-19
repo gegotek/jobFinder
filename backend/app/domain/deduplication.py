@@ -16,7 +16,7 @@ def match_key(company: str, title: str, work_mode: WorkMode, locations: Iterable
         (
             MATCH_KEY_VERSION,
             company_norm(company),
-            _title_norm(title),
+            title_norm(title),
             _location_part(work_mode, locations),
         )
     )
@@ -43,7 +43,7 @@ def group_key(match_key: str, seniority: Seniority) -> str:
     return f"{match_key}:{seniority.value}"
 
 
-def _title_norm(title: str) -> str:
+def title_norm(title: str) -> str:
     kept = [token for token in title_tokens(title) if token not in _DROPPED_TITLE_TOKENS]
     return " ".join(sorted(set(kept)))
 

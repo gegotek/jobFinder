@@ -16,6 +16,10 @@ type = forbidden
 source_modules =
     app.domain
     app.application
+    app.infrastructure
+    app.api
 forbidden_modules =
     app.main
+    app.cli
+    app.composition
     app.settings

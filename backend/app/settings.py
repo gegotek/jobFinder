@@ -1,8 +1,11 @@
+from decimal import Decimal
 from pathlib import Path
 from typing import Annotated
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+from app.application.rates import DEFAULT_RATES
 
 # The repository root, or "/" in the container, where the app lives in /app/app.
 # Relative paths start here, so the working directory does not matter.
@@ -22,6 +25,7 @@ class Settings(BaseSettings):
     import_dir: Path = Path("data/imports")
     sample_file: Path = Path("data/sample_jobs.json")
     offer_ttl_days: int = 30
+    rates_to_pln: dict[str, Decimal] = DEFAULT_RATES
     allowed_hosts: Annotated[list[str], NoDecode] = ["localhost", "127.0.0.1"]
     llm_enabled: bool = False
     anthropic_api_key: str | None = Field(default=None, alias="ANTHROPIC_API_KEY")
@@ -47,3 +51,16 @@ class Settings(BaseSettings):
         if isinstance(value, list):
             return [str(part).strip() for part in value if str(part).strip()]
         raise TypeError("JOBFINDER_ALLOWED_HOSTS must be a comma-separated list")
+
+    @field_validator("rates_to_pln", mode="before")
+    @classmethod
+    def parse_rates(cls, value: object) -> object:
+        if not isinstance(value, dict):
+            return value
+        parsed: dict[str, Decimal] = {}
+        for key, amount in value.items():
+            rate = amount if isinstance(amount, Decimal) else Decimal(str(amount))
+            if rate <= 0:
+                raise ValueError("rates must be positive")
+            parsed[str(key)] = rate
+        return parsed

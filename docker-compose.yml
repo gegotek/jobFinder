@@ -7,6 +7,7 @@ services:
       # No value: passed through from the shell or .env, unset if neither has it.
       # env_file is not used: Compose 2.23 fails when the file does not exist.
       JOBFINDER_OFFER_TTL_DAYS:
+      JOBFINDER_RATES_TO_PLN:
       JOBFINDER_ALLOWED_HOSTS:
       JOBFINDER_LLM_ENABLED:
       ANTHROPIC_API_KEY:

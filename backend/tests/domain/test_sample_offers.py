@@ -2,7 +2,11 @@ import pytest
 
 from app.domain.profile import normalized_profile
 from app.domain.scoring import score
-from tests.builders import DEFAULT_PROFILE, load_sample_offers
+from app.infrastructure.providers.import_file import MockProvider
+from app.settings import ROOT_DIR
+from tests.builders import DEFAULT_PROFILE
+
+SAMPLE = ROOT_DIR / "data" / "sample_jobs.json"
 
 # Totals and criterion points from the M1 prototype, checked against the domain rules.
 EXPECTED = {
@@ -26,7 +30,9 @@ EXPECTED = {
 
 @pytest.mark.parametrize("external_id", list(EXPECTED))
 def test_sample_offer_matches_the_acceptance_score(external_id: str) -> None:
-    offers = {offer.external_id: offer for offer in load_sample_offers()}
+    provider = MockProvider(SAMPLE)
+    normalized = [provider.normalize(raw) for raw in provider.fetch().offers]
+    offers = {offer.external_id: offer for offer in normalized}
     result = score(offers[external_id], normalized_profile(DEFAULT_PROFILE))
     expected = EXPECTED[external_id]
 

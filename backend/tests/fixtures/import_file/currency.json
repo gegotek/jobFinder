@@ -1,0 +1,41 @@
+{
+  "schema_version": "1",
+  "source": "sample",
+  "snapshot": false,
+  "offers": [
+    {
+      "external_id": "cur-1",
+      "url": "https://example.com/jobs/cur-1?utm=1",
+      "title": "Senior C++ Developer",
+      "company": "Acme GmbH",
+      "seniority": "senior",
+      "work_mode": "hybrid",
+      "locations": ["Warsaw", "Kraków"],
+      "skills": [
+        { "name": "cpp", "level": "required" },
+        { "name": "k8s", "level": "nice_to_have" }
+      ],
+      "salaries": [
+        {
+          "contract": "b2b",
+          "min": 1000,
+          "max": null,
+          "currency": "EUR",
+          "period": "month",
+          "gross": false
+        },
+        {
+          "contract": "employment",
+          "min": 60000,
+          "currency": "USD",
+          "period": "year",
+          "gross": true
+        },
+        { "contract": "mandate", "currency": "PLN", "period": "month" }
+      ],
+      "published_at": "2026-12-01T10:00:00Z",
+      "expires_at": "2026-12-31T23:00:00+01:00",
+      "description": "Fictional currency offer."
+    }
+  ]
+}

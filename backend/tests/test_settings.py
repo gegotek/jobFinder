@@ -1,6 +1,8 @@
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from app.settings import Settings
 
@@ -65,3 +67,16 @@ def test_absolute_import_dir_is_kept(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("JOBFINDER_IMPORT_DIR", "/srv/imports")
 
     assert Settings().import_dir == Path("/srv/imports")
+
+
+def test_rates_come_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("JOBFINDER_RATES_TO_PLN", '{"CHF": "4.50"}')
+
+    assert Settings().rates_to_pln == {"CHF": Decimal("4.50")}
+
+
+def test_a_rate_must_be_positive(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("JOBFINDER_RATES_TO_PLN", '{"EUR": "0"}')
+
+    with pytest.raises(ValidationError):
+        Settings()

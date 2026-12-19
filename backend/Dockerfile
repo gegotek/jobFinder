@@ -5,9 +5,10 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.16 /uv /uvx /bin/
 WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev
+RUN uv sync --frozen --no-dev --no-install-project
 
 COPY app ./app
+RUN uv sync --frozen --no-dev
 
 EXPOSE 8000
 
