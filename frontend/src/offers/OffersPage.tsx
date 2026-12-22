@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 
 import { ApiError } from '../api/client.ts'
@@ -7,18 +7,75 @@ import {
   DEFAULT_FILTERS,
   hasActiveFilters,
   parseFilters,
+  parseOfferId,
   writeFilters,
+  type OfferFilters as OfferFilterValues,
 } from './filters.ts'
+import { OfferDrawer } from './OfferDrawer.tsx'
 import { OfferFilters } from './OfferFilters.tsx'
 import { OfferList } from './OfferList.tsx'
 
-export function OffersPage() {
+export type ListVariant = {
+  heading: string
+  fixed: Partial<OfferFilterValues>
+  hidden: ('status' | 'include_inactive')[]
+  emptyText: string
+}
+
+const OFFERS_VARIANT: ListVariant = {
+  heading: 'Offers',
+  fixed: {},
+  hidden: [],
+  emptyText: 'No offers yet.',
+}
+
+export function OffersPage({ variant = OFFERS_VARIANT }: { variant?: ListVariant }) {
   const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
-  const filters = parseFilters(searchParams)
+  const filters = { ...parseFilters(searchParams), ...variant.fixed }
   const offers = useOffers(filters)
-  const filtersActive = hasActiveFilters(filters)
+  const visibleFilters = { ...filters }
+  if (variant.hidden.includes('status')) {
+    visibleFilters.status = []
+  }
+  if (variant.hidden.includes('include_inactive')) {
+    visibleFilters.include_inactive = false
+  }
+  const filtersActive = hasActiveFilters(visibleFilters)
   const [formKey, setFormKey] = useState(0)
+  const offerId = parseOfferId(searchParams)
+  const headingId = 'offers-heading'
+  const previousOfferId = useRef<number | null>(null)
+
+  useEffect(() => {
+    if (offerId !== null) {
+      previousOfferId.current = offerId
+      return
+    }
+    const closingId = previousOfferId.current
+    previousOfferId.current = null
+    if (closingId === null) {
+      return
+    }
+    const row = document.getElementById(`offer-row-${closingId}`)
+    if (row) {
+      row.focus()
+      return
+    }
+    document.getElementById(headingId)?.focus()
+  }, [offerId])
+
+  function openOffer(id: number) {
+    const next = new URLSearchParams(searchParams)
+    next.set('offer', String(id))
+    setSearchParams(next)
+  }
+
+  function closeOffer() {
+    const next = new URLSearchParams(searchParams)
+    next.delete('offer')
+    setSearchParams(next)
+  }
 
   function applyChange(change: Parameters<typeof writeFilters>[1]) {
     setSearchParams(writeFilters(searchParams, change))
@@ -40,15 +97,16 @@ export function OffersPage() {
   return (
     <section
       className="flex flex-col gap-4"
-      aria-labelledby="offers-heading"
+      aria-labelledby={headingId}
       aria-busy={offers.isFetching}
     >
-      <h2 id="offers-heading" className="text-2xl font-medium">
-        Offers
+      <h2 id={headingId} className="text-2xl font-medium" tabIndex={-1}>
+        {variant.heading}
       </h2>
       <OfferFilters
         key={formKey}
         filters={filters}
+        hidden={variant.hidden}
         onChange={applyChange}
         onClear={clearFilters}
       />
@@ -69,7 +127,13 @@ export function OffersPage() {
           ) : null}
           {noOffers && !filtersActive ? (
             <p>
-              No offers yet. <Link to="/sync">Sync</Link> to import offers.
+              {variant.emptyText}
+              {variant.heading === 'Offers' ? (
+                <>
+                  {' '}
+                  <Link to="/sync">Sync</Link> to import offers.
+                </>
+              ) : null}
             </p>
           ) : null}
           {noOffers && filtersActive ? (
@@ -80,7 +144,7 @@ export function OffersPage() {
               </button>
             </p>
           ) : null}
-          {data.items.length > 0 ? <OfferList items={data.items} /> : null}
+          {data.items.length > 0 ? <OfferList items={data.items} onOpen={openOffer} /> : null}
           <nav className="flex gap-3" aria-label="Pagination">
             {filters.page > 1 ? (
               <button type="button" onClick={() => applyChange({ page: filters.page - 1 })}>
@@ -95,6 +159,9 @@ export function OffersPage() {
           </nav>
         </>
       ) : null}
+      {offerId === null ? null : (
+        <OfferDrawer offerId={offerId} onClose={closeOffer} onOpen={openOffer} />
+      )}
     </section>
   )
 }

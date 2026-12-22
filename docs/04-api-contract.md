@@ -28,7 +28,7 @@ All API errors are problem+json, except the host check, which rejects the reques
 | GET | `/sync-runs` | Sync history |
 | GET | `/sync-runs/{id}` | One sync run |
 
-Saved jobs are `GET /offers?status=saved,applied`; there is no separate endpoint.
+Saved jobs are `GET /offers?status=saved,applied&include_inactive=true`, including expired ones; there is no separate endpoint.
 
 ### `GET /offers`
 

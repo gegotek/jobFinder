@@ -144,6 +144,18 @@ export function hasActiveFilters(filters: OfferFilters): boolean {
   return toApiQuery({ ...filters, sort: DEFAULT_FILTERS.sort, page: DEFAULT_FILTERS.page }) !== ''
 }
 
+export function parseOfferId(params: URLSearchParams): number | null {
+  const raw = params.get('offer')
+  if (raw === null || !/^\d+$/.test(raw)) {
+    return null
+  }
+  const id = Number(raw)
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return null
+  }
+  return id
+}
+
 function parseEnumList<T extends string>(value: string | null, allowed: readonly T[]): T[] {
   if (value === null || value === '') {
     return []

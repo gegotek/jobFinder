@@ -7,12 +7,16 @@ import { createQueryClient } from '../api/queryClient.ts'
 
 export function renderApp(path = '/') {
   window.history.replaceState(null, '', path)
+  const queryClient = createQueryClient()
 
-  return render(
-    <QueryClientProvider client={createQueryClient()}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </QueryClientProvider>,
-  )
+  return {
+    queryClient,
+    ...render(
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </QueryClientProvider>,
+    ),
+  }
 }

@@ -1,11 +1,16 @@
 import type { components } from './schema.ts'
 
 export type ContractType = components['schemas']['ContractType']
+export type CriterionOut = components['schemas']['CriterionOut']
+export type DuplicateOut = components['schemas']['DuplicateOut']
+export type OfferDetail = components['schemas']['OfferDetail']
 export type OfferItem = components['schemas']['OfferItem']
 export type OfferList = components['schemas']['OfferList']
 export type OfferSort = components['schemas']['OfferSort']
 export type OfferStatus = components['schemas']['OfferStatus']
 export type SalaryOut = components['schemas']['SalaryOut']
+export type ScoreOut = components['schemas']['ScoreOut']
 export type Seniority = components['schemas']['Seniority']
 export type SkillOut = components['schemas']['SkillOut']
+export type StateOut = components['schemas']['StateOut']
 export type WorkMode = components['schemas']['WorkMode']

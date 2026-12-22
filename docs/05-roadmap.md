@@ -56,7 +56,7 @@ Find out what the official JJIT connector actually returns before the domain mod
 - Generated API types; TanStack Query hooks.
 - Offers page: filters in URL, sort, pagination, score badge.
 - Offer detail drawer: breakdown, duplicates, status + note.
-- Saved page (`status=saved,applied`), Profile page (form + weights), Sync page (run import, history).
+- Saved page (`status=saved,applied`, including expired offers), Profile page (form + weights), Sync page (run import, history).
 
 **Done when** the acceptance examples in [01-requirements.md](01-requirements.md#acceptance-examples) work by hand in the browser and component tests cover filters, state changes and profile save.
 

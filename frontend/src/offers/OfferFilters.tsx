@@ -14,11 +14,12 @@ import {
 
 type OfferFiltersProps = {
   filters: OfferFilterValues
+  hidden?: ('status' | 'include_inactive')[]
   onChange: (change: Partial<OfferFilterValues>) => void
   onClear: () => void
 }
 
-export function OfferFilters({ filters, onChange, onClear }: OfferFiltersProps) {
+export function OfferFilters({ filters, hidden = [], onChange, onClear }: OfferFiltersProps) {
   return (
     <form
       className="grid gap-3 md:grid-cols-2"
@@ -105,27 +106,31 @@ export function OfferFilters({ filters, onChange, onClear }: OfferFiltersProps) 
           </label>
         ))}
       </fieldset>
-      <fieldset className="flex flex-col gap-1">
-        <legend>Status</legend>
-        {STATUS_OPTIONS.map((option) => (
-          <label key={option.value} className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={filters.status.includes(option.value)}
-              onChange={() => onChange({ status: toggleValue(filters.status, option.value) })}
-            />
-            {option.label}
-          </label>
-        ))}
-      </fieldset>
-      <label className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          checked={filters.include_inactive}
-          onChange={(event) => onChange({ include_inactive: event.target.checked })}
-        />
-        Include inactive
-      </label>
+      {hidden.includes('status') ? null : (
+        <fieldset className="flex flex-col gap-1">
+          <legend>Status</legend>
+          {STATUS_OPTIONS.map((option) => (
+            <label key={option.value} className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={filters.status.includes(option.value)}
+                onChange={() => onChange({ status: toggleValue(filters.status, option.value) })}
+              />
+              {option.label}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {hidden.includes('include_inactive') ? null : (
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={filters.include_inactive}
+            onChange={(event) => onChange({ include_inactive: event.target.checked })}
+          />
+          Include inactive
+        </label>
+      )}
       <label className="flex flex-col gap-1">
         Sort
         <select

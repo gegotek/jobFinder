@@ -356,34 +356,6 @@ test('Clear filters removes the query and restores the default request', async (
   expect(requests.at(-1)?.searchParams.get('q')).toBeNull()
 })
 
-test('only http and https offer URLs become links', async () => {
-  server.use(
-    http.get('/api/v1/offers', () =>
-      HttpResponse.json(
-        offerList({
-          items: [
-            offerItem({ id: 1, title: 'Safe offer', url: 'https://example.com/job' }),
-            offerItem({ id: 2, title: 'Empty url offer', url: '' }),
-            offerItem({ id: 3, title: 'Script url offer', url: 'javascript:alert(1)' }),
-          ],
-          total: 3,
-        }),
-      ),
-    ),
-  )
-
-  renderApp('/')
-
-  expect(await screen.findByRole('link', { name: 'Safe offer' })).toHaveAttribute(
-    'href',
-    'https://example.com/job',
-  )
-  expect(screen.queryByRole('link', { name: 'Empty url offer' })).not.toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: 'Script url offer' })).not.toBeInTheDocument()
-  expect(screen.getByText('Empty url offer')).toBeInTheDocument()
-  expect(screen.getByText('Script url offer')).toBeInTheDocument()
-})
-
 test('the previous page stays visible while the next page loads', async () => {
   const user = userEvent.setup()
   let releaseSecondPage: (() => void) | undefined

@@ -33,5 +33,5 @@ Domain terms as used in code, docs and conversations. Exact rules behind them: [
 | **Criterion** | One scored dimension of a match. |
 | **Exclusion** | A profile rule that forces the score to 0. |
 | **Offer state** | The user's status for a job (saved, applied, rejected, hidden) and a note. Stored per row; a group shows its latest. |
-| **Saved jobs** | Groups with status saved or applied. |
+| **Saved jobs** | Groups with status saved or applied, including expired ones. |
 | **Analysis** | Optional LLM annotation of an offer (M7); never changes the score. |
