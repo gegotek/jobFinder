@@ -1,4 +1,11 @@
-import type { OfferDetail, OfferItem, OfferList } from '../api/types.ts'
+import type {
+  OfferDetail,
+  OfferItem,
+  OfferList,
+  ProfileBody,
+  ProviderOut,
+  SyncRunOut,
+} from '../api/types.ts'
 
 export function offerItem(overrides: Partial<OfferItem> = {}): OfferItem {
   return {
@@ -72,6 +79,49 @@ export function offerDetail(overrides: Partial<OfferDetail> = {}): OfferDetail {
     first_seen_at: '2026-12-01T09:00:00Z',
     last_seen_at: '2026-12-10T09:00:00Z',
     note: 'Sent CV',
+    ...overrides,
+  }
+}
+
+export function profileBody(overrides: Partial<ProfileBody> = {}): ProfileBody {
+  return {
+    required_skills: ['c++', 'python'],
+    nice_skills: ['cmake', 'linux', 'docker'],
+    avoid_skills: ['php'],
+    target_roles: ['tech lead', 'technical lead', 'architect', 'software engineer'],
+    seniority: ['senior', 'lead', 'principal'],
+    min_salary_pln_month: 25000,
+    preferred_contract: 'b2b',
+    remote_ok: true,
+    locations: ['warszawa'],
+    excluded_companies: [],
+    excluded_keywords: ['embedded automotive'],
+    weights: { technology: 35, role_seniority: 25, salary: 20, work_mode: 15, location: 5 },
+    ...overrides,
+  }
+}
+
+export function providers(): ProviderOut[] {
+  return [
+    { name: 'mock', snapshot: true, options: [] },
+    { name: 'json', snapshot: false, options: ['file'] },
+  ]
+}
+
+export function syncRun(overrides: Partial<SyncRunOut> = {}): SyncRunOut {
+  return {
+    id: 7,
+    provider: 'json',
+    sources: ['jjit_mcp'],
+    status: 'succeeded',
+    fetched: 10,
+    created: 8,
+    updated: 2,
+    unchanged: 0,
+    deactivated: 0,
+    errors: [],
+    started_at: '2026-12-13T09:00:00Z',
+    finished_at: '2026-12-13T09:00:01Z',
     ...overrides,
   }
 }

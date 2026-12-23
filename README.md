@@ -20,6 +20,15 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 From `frontend/`: `npm run dev`. It proxies `/api` to `http://127.0.0.1:8000`.
 
+## Dashboard
+
+- **Offers** lists ranked jobs, with filters and sort kept in the URL. Opening an offer shows the score breakdown, duplicates, status and note.
+- **Saved** lists offers marked saved or applied, including expired ones.
+- **Profile** edits skills, roles, salary, contract, locations, exclusions and weights. Saving re-scores every offer.
+- **Sync** runs an import (`mock` sample data or a `json` file in the import directory) and shows the run history.
+
+Rebuild the Docker images after a dependency change: `docker compose up --build`.
+
 Regenerate the committed OpenAPI contract and the frontend types after an API change:
 
 ```bash

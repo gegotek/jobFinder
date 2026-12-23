@@ -124,7 +124,7 @@ Save the profile and recompute `offer_scores` for all offers in one transaction.
 
 ## Frontend
 
-Vite + React + TypeScript + Tailwind; TanStack Query for server state; filters in URL search params; API types generated from `openapi.json` with `openapi-typescript` ([ADR-0008](adr/0008-frontend-stack.md)). Client-side routing uses `react-router` ([ADR-0010](adr/0010-frontend-routing.md)). Pages: Offers (list + filters), Offer detail (drawer), Saved, Profile, Sync.
+Vite + React + TypeScript + Tailwind; TanStack Query for server state; filters in URL search params; API types generated from `openapi.json` with `openapi-typescript` ([ADR-0008](adr/0008-frontend-stack.md)). Client-side routing uses `react-router` ([ADR-0010](adr/0010-frontend-routing.md)). Pages: Offers (list + filters in the URL), Offer detail (drawer with breakdown, duplicates, status and note), Saved ([04](04-api-contract.md)), Profile (form; weight rules in [07 §5](07-domain-rules.md#5-scoring)), Sync (run an import and browse run history).
 
 ## Deployment and local security
 

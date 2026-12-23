@@ -98,6 +98,16 @@ test('an empty Saved list shows the saved empty text', async () => {
   expect(screen.queryByText(/no offers match/i)).not.toBeInTheDocument()
 })
 
+test('an empty Saved list without filters shows no Sync link in the page', async () => {
+  server.use(
+    http.get('/api/v1/offers', () => HttpResponse.json(offerList({ items: [], total: 0 }))),
+  )
+  renderApp('/saved')
+
+  const section = await screen.findByRole('region', { name: 'Saved' })
+  expect(section.querySelector('a[href="/sync"]')).toBeNull()
+})
+
 test('an empty Saved list with a search filter offers Clear filters', async () => {
   server.use(
     http.get('/api/v1/offers', () => HttpResponse.json(offerList({ items: [], total: 0 }))),

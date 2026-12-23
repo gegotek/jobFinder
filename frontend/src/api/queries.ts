@@ -2,7 +2,27 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 
 import { toApiQuery, type OfferFilters } from '../offers/filters.ts'
 import { ApiError, request } from './client.ts'
-import type { OfferDetail, OfferList, OfferStatus, StateOut } from './types.ts'
+import type {
+  OfferDetail,
+  OfferList,
+  OfferStatus,
+  ProfileBody,
+  ProfileUpdateOut,
+  ProviderOut,
+  StateOut,
+  SyncRequest,
+  SyncRunList,
+  SyncRunOut,
+} from './types.ts'
+
+export const profileKeys = {
+  all: ['profile'] as const,
+}
+
+export const syncRunKeys = {
+  all: ['sync-runs'] as const,
+  list: (page: number) => ['sync-runs', page] as const,
+}
 
 export const offerKeys = {
   all: ['offers'] as const,
@@ -48,5 +68,52 @@ export function useClearOfferState() {
   return useMutation<void, ApiError, number>({
     mutationFn: (id) => request<void>(`/offers/${id}/state`, { method: 'DELETE' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: offerKeys.all }),
+  })
+}
+
+export function useProfile() {
+  return useQuery({
+    queryKey: profileKeys.all,
+    queryFn: ({ signal }) => request<ProfileBody>('/profile', { signal }),
+    gcTime: 0,
+  })
+}
+
+export function useUpdateProfile() {
+  const queryClient = useQueryClient()
+  return useMutation<ProfileUpdateOut, ApiError, ProfileBody>({
+    mutationFn: (body) => request<ProfileUpdateOut>('/profile', { method: 'PUT', body }),
+    onSuccess: (result) => {
+      queryClient.setQueryData(profileKeys.all, result.profile)
+      void queryClient.invalidateQueries({ queryKey: offerKeys.all })
+    },
+  })
+}
+
+export function useProviders() {
+  return useQuery({
+    queryKey: ['providers'],
+    queryFn: ({ signal }) => request<ProviderOut[]>('/providers', { signal }),
+  })
+}
+
+export function useRunSync() {
+  const queryClient = useQueryClient()
+  return useMutation<SyncRunOut, ApiError, SyncRequest>({
+    mutationFn: (body) => request<SyncRunOut>('/sync', { method: 'POST', body }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: offerKeys.all })
+      void queryClient.invalidateQueries({ queryKey: syncRunKeys.all })
+      void queryClient.invalidateQueries({ queryKey: profileKeys.all })
+    },
+  })
+}
+
+export function useSyncRuns(page: number) {
+  return useQuery({
+    queryKey: syncRunKeys.list(page),
+    queryFn: ({ signal }) =>
+      request<SyncRunList>(`/sync-runs?page=${page}&page_size=25`, { signal }),
+    placeholderData: keepPreviousData,
   })
 }

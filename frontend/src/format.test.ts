@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { formatDate, formatSalary } from './format.ts'
+import { formatDate, formatDateTime, formatSalary } from './format.ts'
 
 test('a salary range is shown with the contract and monthly PLN amounts', () => {
   expect(
@@ -32,4 +32,13 @@ test('an empty salary list is No salary', () => {
 
 test('a published date uses the en-GB medium format', () => {
   expect(formatDate('2026-12-01T09:00:00Z')).toBe('1 Dec 2026')
+})
+
+test('a timestamp uses the en-GB medium date and short time', () => {
+  const value = '2026-12-13T09:00:00Z'
+  expect(formatDateTime(value)).toBe(
+    new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(
+      new Date(value),
+    ),
+  )
 })

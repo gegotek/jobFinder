@@ -1,6 +1,10 @@
 import type { SalaryOut } from './api/types.ts'
 
 const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' })
+const DATE_TIME_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+})
 const AMOUNT_FORMAT = new Intl.NumberFormat('en-GB')
 
 export function formatSalary(salaries: SalaryOut[]): string {
@@ -12,6 +16,10 @@ export function formatSalary(salaries: SalaryOut[]): string {
 
 export function formatDate(value: string): string {
   return DATE_FORMAT.format(new Date(value))
+}
+
+export function formatDateTime(value: string): string {
+  return DATE_TIME_FORMAT.format(new Date(value))
 }
 
 function formatOneSalary(salary: SalaryOut): string {

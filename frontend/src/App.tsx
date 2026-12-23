@@ -1,12 +1,15 @@
 import { NavLink, Route, Routes } from 'react-router'
 
 import { OffersPage, type ListVariant } from './offers/OffersPage.tsx'
+import { ProfilePage } from './profile/ProfilePage.tsx'
+import { SyncPage } from './sync/SyncPage.tsx'
 
 const SAVED_VARIANT: ListVariant = {
   heading: 'Saved',
   fixed: { status: ['saved', 'applied'], include_inactive: true },
   hidden: ['status', 'include_inactive'],
   emptyText: 'No saved offers yet.',
+  showSyncLink: false,
 }
 
 export default function App() {
@@ -24,8 +27,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<OffersPage key="offers" />} />
         <Route path="/saved" element={<OffersPage key="saved" variant={SAVED_VARIANT} />} />
-        <Route path="/profile" element={<p>Profile will appear here.</p>} />
-        <Route path="/sync" element={<p>Sync will appear here.</p>} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/sync" element={<SyncPage />} />
         <Route path="*" element={<p>Page not found.</p>} />
       </Routes>
     </div>

@@ -20,6 +20,7 @@ export type ListVariant = {
   fixed: Partial<OfferFilterValues>
   hidden: ('status' | 'include_inactive')[]
   emptyText: string
+  showSyncLink: boolean
 }
 
 const OFFERS_VARIANT: ListVariant = {
@@ -27,6 +28,7 @@ const OFFERS_VARIANT: ListVariant = {
   fixed: {},
   hidden: [],
   emptyText: 'No offers yet.',
+  showSyncLink: true,
 }
 
 export function OffersPage({ variant = OFFERS_VARIANT }: { variant?: ListVariant }) {
@@ -128,7 +130,7 @@ export function OffersPage({ variant = OFFERS_VARIANT }: { variant?: ListVariant
           {noOffers && !filtersActive ? (
             <p>
               {variant.emptyText}
-              {variant.heading === 'Offers' ? (
+              {variant.showSyncLink ? (
                 <>
                   {' '}
                   <Link to="/sync">Sync</Link> to import offers.
