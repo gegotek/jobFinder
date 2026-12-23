@@ -44,7 +44,7 @@ export function OffersPage({ variant = OFFERS_VARIANT }: { variant?: ListVariant
     visibleFilters.include_inactive = false
   }
   const filtersActive = hasActiveFilters(visibleFilters)
-  const [formKey, setFormKey] = useState(0)
+  const [draftKey, setDraftKey] = useState(0)
   const offerId = parseOfferId(searchParams)
   const headingId = 'offers-heading'
   const previousOfferId = useRef<number | null>(null)
@@ -84,7 +84,7 @@ export function OffersPage({ variant = OFFERS_VARIANT }: { variant?: ListVariant
   }
 
   function clearFilters() {
-    setFormKey((key) => key + 1)
+    setDraftKey((key) => key + 1)
     setSearchParams(writeFilters(searchParams, DEFAULT_FILTERS))
   }
 
@@ -106,7 +106,7 @@ export function OffersPage({ variant = OFFERS_VARIANT }: { variant?: ListVariant
         {variant.heading}
       </h2>
       <OfferFilters
-        key={formKey}
+        draftKey={draftKey}
         filters={filters}
         hidden={variant.hidden}
         onChange={applyChange}

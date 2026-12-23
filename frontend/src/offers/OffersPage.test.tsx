@@ -29,6 +29,69 @@ test('opening /?q=python&min_score=60 fills the inputs and sends both params', a
   expect(requests.at(-1)?.searchParams.get('min_score')).toBe('60')
 })
 
+test.each([
+  ['/', false],
+  ['/?seniority=senior', true],
+])('opening %s sets the initial More filters visibility', (path, open) => {
+  captureOffers()
+  renderApp(path)
+
+  const details = screen.getByText(/^More filters/).closest('details')
+  expect(details).toBeInTheDocument()
+  expect(details?.open).toBe(open)
+})
+
+test('unchecking the last filter in More filters keeps it open', async () => {
+  const user = userEvent.setup()
+  captureOffers()
+  renderApp('/?seniority=senior')
+
+  const senior = screen.getByRole('checkbox', { name: 'Senior' })
+  expect(senior).toBeChecked()
+  await user.click(senior)
+
+  expect(senior).not.toBeChecked()
+  expect(screen.getByText(/^More filters/).closest('details')).toHaveAttribute('open')
+})
+
+test('clearing filters also keeps More filters open', async () => {
+  const user = userEvent.setup()
+  captureOffers()
+  renderApp('/?work_mode=remote')
+
+  await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+
+  expect(screen.getByText(/^More filters/).closest('details')).toHaveAttribute('open')
+})
+
+test('More filters can be closed manually and reopens when Back restores a filter', async () => {
+  const user = userEvent.setup()
+  captureOffers()
+  renderApp('/?seniority=senior')
+
+  const summary = screen.getByText(/^More filters/)
+  const details = summary.closest('details')
+  await user.click(summary)
+  expect(details).not.toHaveAttribute('open')
+
+  await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+  expect(details).not.toHaveAttribute('open')
+  window.history.back()
+
+  await waitFor(() => expect(details).toHaveAttribute('open'))
+  expect(screen.getByRole('checkbox', { name: 'Senior' })).toBeChecked()
+})
+
+test.each([
+  ['/?seniority=senior&work_mode=remote', 'More filters (2)'],
+  ['/saved?seniority=senior', 'More filters (1)'],
+])('the More filters summary for %s counts only selected checkboxes in the section', (path, label) => {
+  captureOffers()
+  renderApp(path)
+
+  expect(screen.queryByText(label)).toBeInTheDocument()
+})
+
 test('setting each filter updates the URL and the request', async () => {
   const user = userEvent.setup()
   const requests = captureOffers()

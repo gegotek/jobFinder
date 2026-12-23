@@ -25,7 +25,12 @@ function OfferRow({ offer, onOpen }: { offer: OfferItem; onOpen: (id: number) =>
       <div className="flex flex-wrap items-baseline gap-2">
         <span className="rounded bg-slate-900 px-2 py-0.5 text-sm text-white">{offer.score}</span>
         <h3 className="text-lg font-medium">
-          <button id={`offer-row-${offer.id}`} type="button" onClick={() => onOpen(offer.id)}>
+          <button
+            id={`offer-row-${offer.id}`}
+            type="button"
+            className="cursor-pointer rounded-none border-0 bg-transparent p-0 text-left font-bold hover:underline"
+            onClick={() => onOpen(offer.id)}
+          >
             {offer.title}
           </button>
         </h3>

@@ -1,1 +1,32 @@
 @import 'tailwindcss';
+
+@layer base {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    @apply rounded-md border border-slate-300 bg-white px-2 py-1.5 text-slate-900;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  button:focus-visible {
+    @apply outline-2 outline-offset-2 outline-slate-500;
+  }
+
+  button {
+    @apply rounded-md border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-900;
+  }
+
+  button[type='submit'] {
+    @apply border-slate-800 bg-slate-800 text-white;
+  }
+
+  button:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  nav a[aria-current='page'] {
+    @apply font-bold underline;
+  }
+}
