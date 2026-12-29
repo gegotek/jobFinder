@@ -60,7 +60,7 @@ Integration cases that must exist by the end of M3:
 
 ## Fixtures
 
-- `tests/fixtures/<provider>/*.json`: raw payloads; for real sources, captured once and stripped of personal data.
+- `backend/tests/fixtures/<provider>/*.json`: raw payloads and expected normalization results. The [synthetic JJIT export](../backend/tests/fixtures/jjit_mcp/) follows the shape documented in [spike S1](spikes/S1-jjit-mcp-output.md). Real offers stay local ([ADR-0004](adr/0004-data-source-policy.md)).
 - `data/sample_jobs.json`: fictional offers read by the `mock` provider; each offer's `description` says which rule it exercises.
 
 ## Coverage

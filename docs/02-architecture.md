@@ -11,7 +11,6 @@ flowchart LR
     subgraph Sources
         MOCK[Sample file]
         JSON[JSON import<br/>incl. JJIT MCP export]
-        MAIL[E-mail alerts<br/>later]
     end
     subgraph Backend["backend/app"]
         direction TB
@@ -25,7 +24,7 @@ flowchart LR
     DB[(SQLite)]
     FE[frontend<br/>React + TS + Tailwind]
 
-    MOCK & JSON & MAIL --> INFRA_P --> APP
+    MOCK & JSON --> INFRA_P --> APP
     APP --> DOM
     APP --> INFRA_DB --> DB
     API --> APP
@@ -38,8 +37,8 @@ flowchart LR
 | Layer | Contents | May import |
 |---|---|---|
 | `domain/` | Entities (`JobOffer`, `Salary`, `Skill`, `Profile`), enums, normalization helpers, `match_key()`, `group_seniority()`, `score()` | standard library only |
-| `application/` | Use cases (`SyncOffers`, `SearchOffers`, `GetProfile`, `UpdateProfile`, `RescoreAll`) and `ports.py` | `domain` |
-| `infrastructure/` | `providers/` (mock, json_file, later jjit_email), `database/` (SQLAlchemy models, repository, Alembic), `llm/` (M7) | `application`, `domain`, third-party libraries |
+| `application/` | Use cases (`SyncOffers`, `check_import`, `SearchOffers`, `GetProfile`, `UpdateProfile`, `RescoreAll`) and `ports.py` | `domain` |
+| `infrastructure/` | `providers/` (mock, json), `database/` (SQLAlchemy models, repository, Alembic), `llm/` (M7) | `application`, `domain`, third-party libraries |
 | `api/` | FastAPI routers, Pydantic DTOs, problem+json error handler, host check | `application`, `domain` |
 | `main.py`, `cli.py`, `composition.py` | Composition root: `composition.py` reads settings and builds adapters; `main.py` and `cli.py` call it | everything |
 
@@ -98,6 +97,10 @@ provider.fetch()                          # FetchedBatch: snapshot flag + raw re
 A record error fails the whole run: the stored offers do not change, and the run lists every error. An unreadable file does the same with status `failed`. A partial import never deactivates anything, so two assisted searches with different filters do not erase each other ([07 §3](07-domain-rules.md#3-live-offers)). The first successful sync saves the default profile when none is stored and does not replace one that already exists.
 
 At API startup, `main.py` calls `composition.open_services`: migrate, recompute outdated scores, then serve requests. Each request gets its own repository instance, because `SqlAlchemyOfferRepository` keeps its open session on the instance. Sync and profile update share one write lock so they cannot overlap ([ADR-0002](adr/0002-sqlite-sqlalchemy.md)).
+
+### Import validation (`jobfinder validate`)
+
+`check_import` uses the same JSON provider and batch validation as sync, but returns counts and errors to the CLI without opening the database or saving a sync run.
 
 ### Search (`GET /offers`)
 

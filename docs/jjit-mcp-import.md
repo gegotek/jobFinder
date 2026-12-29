@@ -7,8 +7,9 @@ Why this route: see [ADR-0004](adr/0004-data-source-policy.md). The official JJI
 1. In Claude.ai, enable the **Just Join IT** connector (from the connector directory, or as a custom connector with URL `https://mcp.justjoin.it/mcp`, no sign-in).
 2. Start a new chat and paste the prompt below, adjusting the search criteria.
 3. Save the JSON Claude returns, using the **Copy** button or a file download rather than selecting text, as `data/imports/jjit-YYYY-MM-DD.json` (`data/imports/` is git-ignored).
-4. Import it: `jobfinder sync --provider json --file jjit-YYYY-MM-DD.json`, or use the Sync page in the dashboard.
-5. Check the sync run. Status `failed` means nothing was stored; the errors name the records to fix before importing again.
+4. Validate it: `jobfinder validate --file jjit-YYYY-MM-DD.json`. Fix any reported errors before importing. See [running the CLI](../README.md#cli) for the `uv run` invocation.
+5. Import it: `jobfinder sync --provider json --file jjit-YYYY-MM-DD.json`, or use the Sync page in the dashboard.
+6. Check the sync run. Status `failed` means no offers were stored; the errors name the records to fix before importing again.
 
 Repeat whenever you want fresh offers. Re-imports update existing offers. An assisted search is a partial import, so offers missing from it are not deactivated; they stop being live on their published expiry date, or after `JOBFINDER_OFFER_TTL_DAYS` without appearing in any import ([07 §3](07-domain-rules.md#3-live-offers)).
 
@@ -63,5 +64,4 @@ Map the connector's values like this:
 - Keep one export to about 30 offers: an export of 50 came back as broken JSON ([spike S1](spikes/S1-jjit-mcp-output.md)). If the answer is cut off, ask for fewer.
 - A minimum salary in the criteria leaves out offers that hide their salary. Remove that line to see them.
 - The connector returns only offers active at query time, 10 per page and at most 10 pages per search. Narrow the criteria when a search has more than 100 results.
-- Validate a file before importing with `jobfinder validate --file <name>` (M5); the importer validates too.
 - Offers are stored locally for personal use only.

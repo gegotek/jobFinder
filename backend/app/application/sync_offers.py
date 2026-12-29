@@ -1,13 +1,12 @@
 from datetime import datetime, timedelta
 from typing import TypedDict
 
+from app.application.batch_validation import validate_batch
 from app.application.ports import (
     Clock,
     ImportFileError,
     JobProvider,
     OfferRepository,
-    RawOffer,
-    RecordError,
     RecordFailure,
     RunStatus,
     SyncRun,
@@ -47,7 +46,7 @@ class SyncOffers:
         run_id = self._repository.start_run(self._provider.name, started)
         try:
             batch = self._provider.fetch()
-            prepared, errors = self._validate(batch.offers)
+            prepared, errors = validate_batch(self._provider, batch.offers)
             if errors:
                 return self._failed(run_id, fetched=len(batch.offers), errors=tuple(errors))
             with self._repository.transaction():
@@ -81,29 +80,6 @@ class SyncOffers:
             errors=errors,
             finished_at=self._clock.now(),
         )
-
-    def _validate(
-        self, raw_offers: tuple[RawOffer, ...]
-    ) -> tuple[list[JobOffer], list[RecordFailure]]:
-        offers: list[JobOffer] = []
-        errors: list[RecordFailure] = []
-        seen: set[tuple[str, str]] = set()
-        for index, raw in enumerate(raw_offers, start=1):
-            try:
-                offer = self._provider.normalize(raw)
-            except RecordError as error:
-                message = str(error)
-                if raw.source is None or raw.external_id is None:
-                    message = f"record {index}: {message}"
-                errors.append(RecordFailure(raw.source, raw.external_id, message))
-                continue
-            identity = (offer.source, offer.external_id)
-            if identity in seen:
-                errors.append(RecordFailure(offer.source, offer.external_id, "duplicate offer"))
-                continue
-            seen.add(identity)
-            offers.append(offer)
-        return offers, errors
 
     def _store(self, offers: list[JobOffer], snapshot: bool, seen_at: datetime) -> _Stored:
         counts = {UpsertOutcome.CREATED: 0, UpsertOutcome.UPDATED: 0, UpsertOutcome.UNCHANGED: 0}

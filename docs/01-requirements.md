@@ -25,7 +25,7 @@ Target profile for sample data and defaults: C++ / Python, Technical Lead / Seni
 
 | Version | Items |
 |---|---|
-| v1.x (M5) | First real data: assisted import through the official JJIT connector in Claude.ai ([jjit-mcp-import.md](jjit-mcp-import.md)); optional parser for the user's JJIT alert e-mails. |
+| v1.x (M5) | First real data: assisted import through the official JJIT connector in Claude.ai ([jjit-mcp-import.md](jjit-mcp-import.md)). |
 | v1.x (M6) | Scheduled refresh for sources that allow automated fetching; "new since last visit" marker; Playwright E2E. |
 | v2 (M7) | Optional LLM analysis (summary, hidden requirements, CV fit); e-mail notifications; more sources (No Fluff Jobs, foreign boards). |
 | v3 | Salary trend analytics, multiple users, authentication, cloud hosting, PostgreSQL. |

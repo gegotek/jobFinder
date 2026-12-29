@@ -4,7 +4,7 @@ The order of work and the current milestone. Read before starting any task.
 
 Each milestone is a vertical slice that ends green: tests pass, linters pass, docs updated, PR reviewed by the second agent and merged by the user. Work inside a milestone is test-first.
 
-**Current milestone: M4**. M0, spike S1, M1, M2 and M3 are done.
+**Current milestone: M5**. M0, spike S1, M1, M2, M3 and M4 are done.
 
 The docs are frozen after the second design review (2026-12-11): further changes come from S1 findings and from code and tests, not from more review rounds.
 
@@ -40,7 +40,7 @@ Find out what the official JJIT connector actually returns before the domain mod
 - `mock` provider (snapshot, reads `JOBFINDER_SAMPLE_FILE`), `json` provider (reads from `JOBFINDER_IMPORT_DIR`, validates with Pydantic models kept in step with [import-schema.json](import-schema.json) by a contract test, snapshot only if the file says so). See [ADR-0009](adr/0009-import-validation.md).
 - `SyncOffers` use case: upsert, regrouping, deactivation for snapshot providers, TTL expiry for partial ones, per-record errors, `SyncRun`.
 - Default profile seeded on the first sync. It is not replaced when one is already stored.
-- CLI: `jobfinder sync --provider mock`, `jobfinder sync --provider json --file <name>`, `jobfinder rescore`, `jobfinder rekey`. The CLI applies migrations on startup.
+- CLI: `jobfinder sync --provider mock`, `jobfinder sync --provider json --file <name>`, `jobfinder rescore`, `jobfinder rekey`. These commands apply migrations before operating on the database.
 
 **Done when** running `jobfinder sync --provider mock` twice gives identical offer counts and the second run reports 0 created.
 
@@ -64,9 +64,10 @@ Find out what the official JJIT connector actually returns before the domain mod
 
 ## M5 — First real data
 
-- [jjit-mcp-import.md](jjit-mcp-import.md): a prompt for Claude.ai with the official Just Join IT connector, producing a file valid against `import-schema.json` with `source: "jjit_mcp"`, imported with the `json` provider.
-- Optional: `JjitEmailAlertProvider` reading the user's own JJIT alert e-mails over IMAP (port + fake, fixtures from real e-mails with personal data removed). Needs its own ADR.
+- [jjit-mcp-import.md](jjit-mcp-import.md): a prompt for Claude.ai with the official Just Join IT connector, producing a file valid against [import-schema.json](import-schema.json) with `source: "jjit_mcp"`, imported with the `json` provider.
 - In parallel (user): ask team@justjoin.it whether official programmatic access exists for personal use.
+
+**Done when** `jobfinder validate --file <name>` accepts a valid export and lists every bad record without writing anything; a golden test normalizes a synthetic `jjit_mcp` fixture shaped like the [S1 export](spikes/S1-jjit-mcp-output.md); a real export made with the current prompt imports with status `succeeded`, its offers appear ranked in the dashboard, and importing it again reports 0 created.
 
 ## M6 — Automation
 
