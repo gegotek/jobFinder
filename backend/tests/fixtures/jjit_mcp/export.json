@@ -1,0 +1,93 @@
+{
+  "schema_version": "1",
+  "source": "jjit_mcp",
+  "exported_at": "2026-12-23T12:00:00Z",
+  "offers": [
+    {
+      "external_id": "paper-comet-labs-lead-rendering-developer-remote",
+      "url": "https://example.com/job-offer/paper-comet-labs-lead-rendering-developer-remote?utm_id=first-1",
+      "title": "Lead Rendering Developer",
+      "company": "Paper Comet Labs",
+      "seniority": "senior",
+      "work_mode": "remote",
+      "locations": ["Warsaw"],
+      "skills": [
+        { "name": "C/C++", "level": "required" },
+        { "name": "Amazon AWS", "level": "required" },
+        { "name": "MS Azure", "level": "nice_to_have" }
+      ],
+      "salaries": [
+        { "contract": "b2b", "min": 40, "max": 55, "currency": "EUR", "period": "hour", "gross": false },
+        { "contract": "employment", "min": 22000, "max": 28000, "currency": "PLN", "period": "month", "gross": true }
+      ],
+      "published_at": "2026-12-21T09:30:00Z",
+      "expires_at": "2027-01-21T09:30:00Z",
+      "description": "Maintain a renderer for fictional star maps."
+    },
+    {
+      "external_id": "copper-kite-works-senior-build-engineer-warsaw",
+      "url": "https://example.com/job-offer/copper-kite-works-senior-build-engineer-warsaw?utm_id=first-2",
+      "title": "Senior Build Engineer",
+      "company": "Copper Kite Works",
+      "seniority": "unknown",
+      "work_mode": "onsite",
+      "locations": ["Warsaw", "Kraków"],
+      "skills": [{ "name": "Python", "level": "required" }],
+      "salaries": [
+        { "contract": "employment", "min": null, "max": null, "currency": "PLN", "period": "month", "gross": true }
+      ],
+      "published_at": "2026-12-20T11:00:00Z"
+    },
+    {
+      "external_id": "lantern-orchard-studio-desktop-tools-engineer-krakow",
+      "url": "https://example.com/job-offer/lantern-orchard-studio-desktop-tools-engineer-krakow?utm_id=first-3",
+      "title": "Desktop Tools Engineer",
+      "company": "Lantern Orchard Studio",
+      "seniority": "mid",
+      "work_mode": "hybrid",
+      "locations": ["Kraków"],
+      "skills": [
+        { "name": "C/C++", "level": "required" },
+        { "name": "Python", "level": "nice_to_have" }
+      ],
+      "published_at": "2026-12-19T08:00:00Z",
+      "description": "This is a fictional job description for the Lantern Orchard Studio import fixture. The studio, project, and vacancy are invented. The role is part of a small team building tools for cataloguing imaginary gardens and mapping the paths that connect them.\n\nOur desktop tool lets a designer trace a garden plan, mark its entrances, and add notes that can be read offline. We want to make the editing workflow easier to learn while preserving the precision that experienced users expect. The work includes a small collection of sample gardens with deliberately odd paths, repeated labels, and missing measurements.\n\nIn this role you would maintain a C++ library that stores the plan, a Python tool that builds preview images, and the interface between them. The file format has been stable for several releases. Changes to it come with a migration test that opens a saved plan, edits a single field, and checks that unrelated details survive the round trip.\n\nDuring your first month you would sit in on design sessions, try the editor with a keyboard and a trackpad, and fix one paper cut you can reproduce from a sample file. Your teammate would introduce the release process and show you how to bisect an editor regression without needing to build all of the preview tools.\n\nThe next piece of work is a preview panel for changes to a path. Today the editor shows the original outline and the new outline at the same time. For large plans it is hard to distinguish the two. The team is considering a before and after toggle, with a way to jump between the parts that changed. You would help build and test the approach we choose.\n\nWe normally review a small change within a day. Reviews look at the effect on the editing experience, the clarity of the tests, and whether a teammate can see where a future change should go. A small bug report that includes a synthetic plan is often enough to get started. We keep those plans next to the regression tests.\n\nThe team runs its build and tests on developer machines and in a hosted runner. A normal test run uses only local resources and can be repeated after changing a single library. The preview pipeline has a few slower checks that compare snapshots of drawings from a known set of fictional gardens. Their purpose is to catch missing shapes and labels, not to enforce a particular antialiasing method.\n\nWhen a plan cannot be opened, the editor explains which section it stopped reading and leaves the original file alone. When an edit is interrupted, the editor can reopen its last saved draft. The role includes refining both behaviours and writing release notes that describe what a user can do to recover a draft or send a useful bug report.\n\nHelpful experience includes working on a native desktop application, reviewing changes with someone from a design discipline, and maintaining a file format that people keep for several years. We are also interested in libraries you have made easier to test or tools you have simplified for someone who was using them for the first time.\n\nOur working week has one planning session and one short review of the editing backlog. For everything else, the team shares notes on examples and decisions in writing. We prefer a short recording of a confusing interaction to a long description of how the interface might behave. The schedule leaves time for pairing, support, and concentrated implementation.\n\nThe fictional interview consists of a conversation about a past change and a short editing exercise using one of our sample plans. We explain the exercise beforehand. You may ask clarifying questions, use your own editor, and show us how you would verify the most important behaviour before handing the work back. The exercise is intentionally small enough to discuss in one session.\n\nFor this fixture the longer description reaches the same cap as a connector response. The final sentence is deliberately cut short to simulate the way the export ends when the connector clips a plain-text description. T..."
+    },
+    {
+      "external_id": "fable-finch-systems-platform-architect-remote",
+      "url": "https://example.com/job-offer/fable-finch-systems-platform-architect-remote?utm_id=first-4",
+      "title": "Platform Architect",
+      "company": "Fable Finch Systems",
+      "seniority": "unknown",
+      "work_mode": "remote",
+      "skills": [{ "name": "Amazon AWS", "level": "required" }],
+      "published_at": "2026-12-18T13:15:00Z",
+      "description": "Design a hosting platform for fictional bird surveys."
+    },
+    {
+      "external_id": "velvet-lantern-tools-junior-test-developer-wroclaw",
+      "url": "https://example.com/job-offer/velvet-lantern-tools-junior-test-developer-wroclaw?utm_id=first-5",
+      "title": "Junior Test Developer",
+      "company": "Velvet Lantern Tools",
+      "seniority": "junior",
+      "work_mode": "hybrid",
+      "locations": ["Wrocław"],
+      "skills": [{ "name": "Python", "level": "required" }],
+      "salaries": [
+        { "contract": "mandate", "min": 60, "max": 80, "currency": "PLN", "period": "hour", "gross": true }
+      ],
+      "description": "Write tests for fictional lantern designs."
+    },
+    {
+      "external_id": "chalk-river-software-release-coordinator-gdansk",
+      "url": "https://example.com/job-offer/chalk-river-software-release-coordinator-gdansk?utm_id=first-6",
+      "title": "Release Coordinator",
+      "company": "Chalk River Software",
+      "seniority": "unknown",
+      "work_mode": "unknown",
+      "locations": ["Gdańsk"],
+      "skills": [{ "name": "MS Azure", "level": "nice_to_have" }],
+      "description": "Coordinate releases for a fictional river simulator."
+    }
+  ]
+}

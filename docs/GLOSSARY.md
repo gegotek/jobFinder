@@ -6,7 +6,7 @@ Domain terms as used in code, docs and conversations. Exact rules behind them: [
 
 | Term | Meaning |
 |---|---|
-| **Source** | Where an offer was published: `jjit_mcp`, `sample`, later `jjit_email`. Stored as `offers.source`. |
+| **Source** | Where an offer was published: `jjit_mcp`, `sample`. Stored as `offers.source`. |
 | **Provider** | How offers arrive: an adapter implementing the `JobProvider` port (`mock`, `json`). One provider can deliver several sources. |
 | **Snapshot provider** | Each sync returns the full current state of its sources, so a missing offer is deactivated. Opposite: **partial provider** (e.g. one assisted search), whose offers expire instead. |
 | **Assisted import** | Getting real JJIT offers by asking Claude.ai, with the official JJIT connector, for a file matching `import-schema.json`, then importing it with the `json` provider. |

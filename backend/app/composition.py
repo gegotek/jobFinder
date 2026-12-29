@@ -3,6 +3,7 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 
 from app.api.dependencies import Services
+from app.application.check_import import ImportCheck, check_import
 from app.application.maintenance import RekeyAll, RescoreAll, refresh_outdated_scores
 from app.application.ports import Clock, JobProvider, ProviderInfo, ProviderOptionsError, SyncRun
 from app.application.profile import ProfileUpdate, UpdateProfile
@@ -84,6 +85,10 @@ def run_sync(settings: Settings, provider_name: str, file_name: str | None) -> S
     provider = build_provider(settings, provider_name, options)
     repository = migrate(settings)
     return SyncOffers(provider, repository, SystemClock(), settings.offer_ttl_days).run()
+
+
+def run_validate(settings: Settings, file_name: str) -> ImportCheck:
+    return check_import(build_provider(settings, "json", {"file": file_name}))
 
 
 def run_rescore(settings: Settings) -> int:

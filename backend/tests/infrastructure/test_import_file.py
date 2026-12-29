@@ -15,6 +15,7 @@ from app.infrastructure.providers.import_file import (
 from app.settings import ROOT_DIR
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "import_file"
+JJIT_EXPORT = FIXTURES.parent / "jjit_mcp" / "export.json"
 RATES = {"EUR": Decimal("4.30"), "USD": Decimal("3.70")}
 SCHEMA = json.loads((ROOT_DIR / "docs" / "import-schema.json").read_text(encoding="utf-8"))
 VALIDATOR = jsonschema.Draft202012Validator(
@@ -34,6 +35,24 @@ def test_golden_import_normalizes_currency_period_and_hidden_salary() -> None:
     assert _public(offer) == json.loads(
         (FIXTURES / "currency.expected.json").read_text(encoding="utf-8")
     )
+
+
+def test_golden_jjit_export_normalizes_every_offer() -> None:
+    provider = JsonProvider(JJIT_EXPORT, rates=RATES)
+
+    batch = provider.fetch()
+    offers = [provider.normalize(raw) for raw in batch.offers]
+    expected = json.loads(JJIT_EXPORT.with_suffix(".expected.json").read_text(encoding="utf-8"))
+
+    assert batch.snapshot is False
+    assert [_public(offer) for offer in offers] == expected
+
+
+def test_model_and_schema_accept_the_jjit_export() -> None:
+    document = json.loads(JJIT_EXPORT.read_text(encoding="utf-8"))
+
+    assert _model_accepts(document)
+    assert _schema_accepts(document)
 
 
 def test_a_record_error_lists_every_invalid_field(tmp_path: Path) -> None:
