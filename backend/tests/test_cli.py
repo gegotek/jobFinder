@@ -72,6 +72,24 @@ def test_sync_rejects_bad_json(
     assert captured.out.splitlines()[1:] == ["error - -: import file is not valid JSON"]
 
 
+def test_validate_reports_a_missing_file_by_the_name_the_user_gave(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _point_at(tmp_path, monkeypatch)
+
+    assert main(["validate", "--file", "data/imports/jobs.json"]) == 1
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    assert captured.out.splitlines() == [
+        "valid=0 invalid=1 fetched=0 snapshot=false sources=",
+        "error - -: import file not found in the import directory: data/imports/jobs.json",
+    ]
+    assert str(tmp_path) not in captured.out
+    assert not (tmp_path / "jobs.db").exists()
+
+
 def test_validate_rejects_bad_json_without_creating_a_database(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

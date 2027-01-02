@@ -117,8 +117,17 @@ def test_missing_file_fails_the_run(api) -> None:
         "/api/v1/sync", json={"provider": "json", "options": {"file": "missing.json"}}
     )
 
+    body = response.json()
     assert response.status_code == 200
-    assert response.json()["status"] == "failed"
+    assert body["status"] == "failed"
+    assert body["errors"] == [
+        {
+            "source": None,
+            "external_id": None,
+            "error": "import file not found in the import directory: missing.json",
+        }
+    ]
+    assert str(api.import_dir) not in response.text
 
 
 def test_escaping_paths_are_400_and_store_no_run(api, tmp_path: Path) -> None:

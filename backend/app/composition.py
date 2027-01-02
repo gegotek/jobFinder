@@ -77,6 +77,7 @@ def build_provider(settings: Settings, name: str, options: Mapping[str, str]) ->
     return JsonProvider(
         resolve_import_file(settings.import_dir, options["file"]),
         settings.rates_to_pln,
+        file_name=options["file"],
     )
 
 

@@ -168,12 +168,18 @@ def resolve_import_file(import_dir: Path, file_name: str) -> Path:
 class JsonProvider:
     name = "json"
 
-    def __init__(self, path: Path, rates: Mapping[str, Decimal] | None = None) -> None:
+    def __init__(
+        self,
+        path: Path,
+        rates: Mapping[str, Decimal] | None = None,
+        file_name: str | None = None,
+    ) -> None:
         self._path = path
         self._rates = dict(DEFAULT_RATES if rates is None else rates)
+        self._file_name = path.name if file_name is None else file_name
 
     def fetch(self) -> FetchedBatch:
-        return _fetch(self._path, force_snapshot=None)
+        return _fetch(self._path, force_snapshot=None, file_name=self._file_name)
 
     def normalize(self, raw: RawOffer) -> JobOffer:
         return _normalize(raw, self._rates)
@@ -187,14 +193,14 @@ class MockProvider:
         self._rates = dict(DEFAULT_RATES if rates is None else rates)
 
     def fetch(self) -> FetchedBatch:
-        return _fetch(self._path, force_snapshot=True)
+        return _fetch(self._path, force_snapshot=True, file_name=self._path.name)
 
     def normalize(self, raw: RawOffer) -> JobOffer:
         return _normalize(raw, self._rates)
 
 
-def _fetch(path: Path, force_snapshot: bool | None) -> FetchedBatch:
-    data = _read_json(path)
+def _fetch(path: Path, force_snapshot: bool | None, file_name: str) -> FetchedBatch:
+    data = _read_json(path, file_name)
     if not isinstance(data, dict) or not isinstance(data.get("offers"), list):
         raise ImportFileError("invalid import envelope")
     raw_offers = list(data["offers"])
@@ -209,10 +215,10 @@ def _fetch(path: Path, force_snapshot: bool | None) -> FetchedBatch:
     )
 
 
-def _read_json(path: Path) -> Any:
+def _read_json(path: Path, file_name: str) -> Any:
     try:
         if not path.is_file():
-            raise ImportFileError(f"import file not found: {path.name}")
+            raise ImportFileError(f"import file not found in the import directory: {file_name}")
         return json.loads(path.read_text(encoding="utf-8-sig"))
     except ImportFileError:
         raise

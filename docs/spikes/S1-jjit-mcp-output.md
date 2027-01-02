@@ -62,8 +62,10 @@ Based on one raw search (10 of 309 offers), three raw `get_offer` results and an
 Not verified:
 
 - The raw form of a `manager` offer and of a non-empty `niceToHaveSkills`; both were seen only after Claude's conversion.
-- Yearly salaries: none of the 5 compared offers had one.
-- The revised prompt (4000-character descriptions, `expires_at`, explicit mapping) has not been run yet. Longer descriptions make a cut-off answer more likely.
+
+Verified on 2026-12-29:
+
+The 2026-12-29 export used the revised prompt: 30 offers, valid, no duplicates. After conversion it showed `manager` → `lead` in 2 offers, nice-to-have skills in 4 offers, one yearly B2B PLN salary of 500–600k, and 9 of 30 descriptions cut at 4000 characters with `...`. It had no hidden salaries, because the minimum-salary filter leaves those offers out.
 
 ## Decision
 

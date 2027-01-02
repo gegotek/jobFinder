@@ -50,6 +50,8 @@ uv run jobfinder rekey
 
 `validate` checks a JSON file in the import directory and lists any errors. `sync` reads the sample file or a JSON file, saves offers, groups them and scores them. The second `mock` sync reports `created=0`. `rescore` recomputes scores after a profile change. `rekey` recomputes deduplication keys.
 
+`--file` takes only the file name inside `data/imports/`, for example `jobs.json`. Without Docker, the CLI and the API started from `backend/` share `data/jobfinder.db`. Docker uses the `jobfinder-data` volume, so a CLI import does not show up in the Docker dashboard; import through the Sync page. `JOBFINDER_DB_URL` overrides both, so unset it after using a test database.
+
 Exit code 0 means success, 1 means failure (including validation errors), and 2 means the arguments were rejected. Both `validate` and JSON `sync` reject paths that escape the import directory, including through a symlink.
 
 ## Documentation
